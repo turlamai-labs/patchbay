@@ -3,7 +3,7 @@
 ;; Online update check — the family pattern (hackdigest), notify-and-open
 ;; edition. The backend fetches and verifies the Ed25519-signed update
 ;; manifest published as a release asset
-;; (github.com/turlamai/termpilot/releases/latest/download/update-manifest.json),
+;; (github.com/turlamai/patchbay/releases/latest/download/update-manifest.json),
 ;; and the frontend banner offers "open the release page". Nothing is ever
 ;; downloaded or installed: the upgrade mechanism stays the user's hands
 ;; on an installer — what changed here is the trust chain, from an
@@ -19,11 +19,11 @@
 ;;   - the `crypto` package (pinned to the libcrypto factory) provides
 ;;     Ed25519 through the libcrypto library that ships inside the Racket
 ;;     distribution (Windows/macOS) or the host system (Linux — any host
-;;     that can run TermPilot has OpenSSH, and OpenSSH links libcrypto).
+;;     that can run Patchbay has OpenSSH, and OpenSSH links libcrypto).
 ;;     glaze/signing shells out to the `openssl` CLI instead, which breaks
 ;;     on stock macOS (LibreSSL) and Windows — FFI, no subprocesses.
 ;;
-;; The legacy plain manifest at termpilot.jrtx.site stays published for
+;; The legacy plain manifest at patchbay.jrtx.site stays published for
 ;; 0.8.0-and-older clients, which have no signature verification; this
 ;; module never reads it.
 
@@ -53,12 +53,12 @@
 ;; ---------- release identity ----------
 
 ;; application_id inside the signed manifest (glaze build derives the same
-;; io.glaze.<name> identifier from --name TermPilot).
-(define app-identifier "io.glaze.TermPilot")
+;; io.glaze.<name> identifier from --name Patchbay).
+(define app-identifier "io.glaze.Patchbay")
 
 ;; YYYY-MM of the key's introduction; the scripts reject a signing key
 ;; that does not match the public key embedded here.
-(define update-key-id "termpilot-2026-11")
+(define update-key-id "patchbay-2026-11")
 
 ;; SubjectPublicKeyInfo DER, base64 — generated once by
 ;; scripts/update-keys.sh. The private half lives outside the repository
@@ -69,15 +69,15 @@
   "MCowBQYDK2VwAyEAfwTo59aw5sjY8rm5PUBj5LCVrRFUtoj3ntb4jz5KDY8=")
 
 (define release-page-base
-  "https://github.com/turlamai/termpilot/releases")
+  "https://github.com/turlamai/patchbay/releases")
 
 ;; The release pipeline pins artifact URLs to the concrete tag; the
 ;; manifest itself lives at the moving "latest" location.
-;; TERMPILOT_UPDATE_MANIFEST overrides the base for tests and local
+;; PATCHBAY_UPDATE_MANIFEST overrides the base for tests and local
 ;; end-to-end runs (same seam the 0.8.0 site manifest had). An empty
 ;; value counts as unset (putenv cannot delete entries portably).
 (define (manifest-url)
-  (define override (getenv "TERMPILOT_UPDATE_MANIFEST"))
+  (define override (getenv "PATCHBAY_UPDATE_MANIFEST"))
   (string-trim
    (if (and (string? override)
             (non-empty-string? (string-trim override)))
@@ -149,7 +149,7 @@
     (unless (string-prefix? url "https://")
       (error 'check-update-signed "update manifest URL must use HTTPS"))
     (define in (get-pure-port (string->url url)
-                              '("User-Agent: TermPilot-Updater/1")
+                              '("User-Agent: Patchbay-Updater/1")
                               #:redirections 10))
     (define manifest
       (dynamic-wind

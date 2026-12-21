@@ -14,7 +14,7 @@ export interface TermTheme {
 export const termThemes: TermTheme[] = [
   {
     id: 'pilot-dark',
-    label: 'Pilot Dark (default)',
+    label: 'Patchbay Dark (default)',
     dark: true,
     theme: {
       background: '#141728',
@@ -42,7 +42,7 @@ export const termThemes: TermTheme[] = [
   },
   {
     id: 'pilot-light',
-    label: 'Pilot Light',
+    label: 'Patchbay Light',
     dark: false,
     theme: {
       background: '#f7f8f9',

@@ -12,7 +12,7 @@ import { FitAddon } from '@xterm/addon-fit';
 import { SearchAddon } from '@xterm/addon-search';
 import { WebLinksAddon } from '@xterm/addon-web-links';
 import { Terminal } from '@xterm/xterm';
-import { api, apiStream, findTermTheme } from '@termpilot/core';
+import { api, apiStream, findTermTheme } from '@patchbay/core';
 import { useApp, type AppState } from './state/store';
 import { Icon } from './components/Icon';
 import SerialControls, { hexDump, serialDefaultsFromHost } from './components/SerialControls';
@@ -55,7 +55,7 @@ export default function TerminalPane({
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `termpilot-evidence-${ev.sha1.slice(0, 8)}.json`;
+      a.download = `patchbay-evidence-${ev.sha1.slice(0, 8)}.json`;
       a.click();
       URL.revokeObjectURL(url);
       setEvidenceSaved(true);

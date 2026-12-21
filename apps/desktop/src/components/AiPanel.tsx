@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { api } from '@termpilot/core';
+import { api } from '@patchbay/core';
 import { useApp } from '../state/store';
 import { Icon } from './Icon';
 

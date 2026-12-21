@@ -1,5 +1,5 @@
 {
-  "name": "@termpilot/desktop",
+  "name": "@patchbay/desktop",
   "version": "0.9.0",
   "private": true,
   "type": "module",
@@ -9,7 +9,7 @@
     "check": "tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
-    "@termpilot/core": "workspace:*",
+    "@patchbay/core": "workspace:*",
     "@xterm/addon-fit": "^0.10.0",
     "@xterm/addon-search": "^0.16.0",
     "@xterm/addon-web-links": "^0.12.0",

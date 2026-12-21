@@ -87,7 +87,7 @@ jobs:
           racket backend/tests/pty-smoke.rkt
           racket backend/tests/serial-smoke.rkt
         env:
-          TERMPILOT_DATA_DIR: /tmp/termpilot-test-data
+          PATCHBAY_DATA_DIR: /tmp/patchbay-test-data
 
       - name: Application schema compatibility
         run: raco glaze schema check --json
@@ -169,19 +169,19 @@ jobs:
           VERSION="$(node -p "require('./package.json').version")"
           raco glaze build \
             --entry backend/main.rkt \
-            --name TermPilot \
+            --name Patchbay \
             --version "$VERSION" \
             --out dist
         env:
-          TERMPILOT_SELFTEST: "0"
+          PATCHBAY_SELFTEST: "0"
 
       - name: HTTP adapter smoke (packaged binary serves API and frontend)
         run: |
           set -euo pipefail
           export WEBKIT_DISABLE_DMABUF_RENDERER=1
           data_dir="$(mktemp -d)"
-          export TERMPILOT_TRANSPORT=http TERMPILOT_DATA_DIR="$data_dir" GLAZE_API_TOKEN=smoke-token
-          BIN="$(find dist -type f \( -name 'TermPilot' -o -name 'TermPilot.*' \) ! -name '*.sha256' ! -name '*.AppImage' ! -name '*.deb' ! -name '*.rpm' | head -1)"
+          export PATCHBAY_TRANSPORT=http PATCHBAY_DATA_DIR="$data_dir" GLAZE_API_TOKEN=smoke-token
+          BIN="$(find dist -type f \( -name 'Patchbay' -o -name 'Patchbay.*' \) ! -name '*.sha256' ! -name '*.AppImage' ! -name '*.deb' ! -name '*.rpm' | head -1)"
           test -n "$BIN" || { echo "::error::packaged binary not found"; ls -R dist | head -40; exit 1; }
           chmod +x "$BIN"
           cd "$(dirname "$BIN")"

@@ -133,13 +133,13 @@
   (not (string=? (llm-call-key (resolve-llm-call)) "")))
 
 (define system-prompt-command
-  "You are the command assistant inside TermPilot, an SSH client. Given a
+  "You are the command assistant inside Patchbay, an SSH client. Given a
 user intent plus optional context (host/os, recent terminal output),
 return ONE shell command line ready to run on the remote host. Reply with
 exactly one line: the command. No markdown fences, no explanation.")
 
 (define system-prompt-summary
-  "You are the session assistant inside TermPilot, an SSH client.
+  "You are the session assistant inside Patchbay, an SSH client.
 Summarize the given terminal session excerpt for handover: what was
 done, what changed on the system, any errors hit and their resolution
 status, and open follow-ups. Answer in the language of the output, in
@@ -158,7 +158,7 @@ at most 150 words, as short plain-text bullet lines.")
   (hasheq 'text (string-trim reply)))
 
 (define system-prompt-explain
-  "You are the output assistant inside TermPilot, an SSH client. Explain
+  "You are the output assistant inside Patchbay, an SSH client. Explain
 the given terminal output: what happened, why it failed if it did, and
 one concrete next command when relevant. Answer in the language of the
 terminal output, in at most 120 words, plain text.")

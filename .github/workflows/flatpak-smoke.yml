@@ -4,7 +4,7 @@ name: Flatpak smoke
 # the exact steps of release.yml's Flatpak stage against the latest
 # published release payload and uploads the bundle as an artifact. It
 # runs automatically when flatpak/ or the release workflow changes and
-# never publishes anything. (TermPilot's Linux leg is x64-only, so this
+# never publishes anything. (Patchbay's Linux leg is x64-only, so this
 # smoke is too.)
 on:
   workflow_dispatch:
@@ -32,32 +32,32 @@ jobs:
           set -euo pipefail
           # The newest non-draft release's payload; the smoke test
           # validates the pipeline, not a specific version.
-          VERSION="$(gh release list -R turlamai/termpilot --limit 5 --json tagName,isDraft --jq '.[] | select(.isDraft|not) | .tagName' | head -1 | sed 's/^v//')"
+          VERSION="$(gh release list -R turlamai/patchbay --limit 5 --json tagName,isDraft --jq '.[] | select(.isDraft|not) | .tagName' | head -1 | sed 's/^v//')"
           echo "Smoke payload version: ${VERSION}"
-          gh release download "v${VERSION}" -R turlamai/termpilot \
-            -p "termpilot-${VERSION}-linux-x64.tar.gz" -D . --clobber
+          gh release download "v${VERSION}" -R turlamai/patchbay \
+            -p "patchbay-${VERSION}-linux-x64.tar.gz" -D . --clobber
         env:
           GH_TOKEN: ${{ github.token }}
       - name: Build the bundle (same steps as the release leg)
         run: |
           set -euo pipefail
-          VERSION="$(ls termpilot-*-linux-x64.tar.gz | head -1 | sed -E 's/termpilot-([^-]+)-linux-.*/\1/')"
+          VERSION="$(ls patchbay-*-linux-x64.tar.gz | head -1 | sed -E 's/patchbay-([^-]+)-linux-.*/\1/')"
           FPARCH=x86_64
           flatpak --user remote-add --if-not-exists flathub \
             https://flathub.org/repo/flathub.flatpakrepo
           flatpak --user install -y --noninteractive flathub \
             "org.gnome.Platform/${FPARCH}/50" "org.gnome.Sdk/${FPARCH}/50"
-          SHA="$(sha256sum "termpilot-${VERSION}-linux-x64.tar.gz" | cut -d' ' -f1)"
+          SHA="$(sha256sum "patchbay-${VERSION}-linux-x64.tar.gz" | cut -d' ' -f1)"
           sed -e "s/__VERSION__/${VERSION}/" -e "s/__ARCH__/x64/" \
               -e "s/__SHA256__/${SHA}/" \
-              flatpak/site.jrtx.termpilot.yml > site.jrtx.termpilot.gen.yml
+              flatpak/site.jrtx.patchbay.yml > site.jrtx.patchbay.gen.yml
           # --disable-rofiles-fuse: runners have no /dev/fuse.
           flatpak-builder --user --force-clean --disable-rofiles-fuse \
-            --repo=flatpak-repo flatpak-build site.jrtx.termpilot.gen.yml
+            --repo=flatpak-repo flatpak-build site.jrtx.patchbay.gen.yml
           flatpak build-bundle flatpak-repo \
-            "termpilot-${VERSION}-linux-x64.flatpak" site.jrtx.termpilot stable
-          sha256sum "termpilot-${VERSION}-linux-x64.flatpak" \
-            > "termpilot-${VERSION}-linux-x64.flatpak.sha256"
+            "patchbay-${VERSION}-linux-x64.flatpak" site.jrtx.patchbay stable
+          sha256sum "patchbay-${VERSION}-linux-x64.flatpak" \
+            > "patchbay-${VERSION}-linux-x64.flatpak.sha256"
       - name: Sandbox execution check
         run: |
           set -euo pipefail
@@ -67,10 +67,10 @@ jobs:
           # Install the bundle from the local file: the runtime ref is
           # already present, so nothing reaches for the network here.
           DISPLAY=:99 flatpak --user install -y --noninteractive \
-            ./termpilot-*-linux-x64.flatpak
+            ./patchbay-*-linux-x64.flatpak
           # No GPU on the runner — the renderer switches the release
-          # smokes use. TermPilot self-asserts its page render only with
-          # TERMPILOT_SELFTEST; here the gates are the sandboxed process
+          # smokes use. Patchbay self-asserts its page render only with
+          # PATCHBAY_SELFTEST; here the gates are the sandboxed process
           # being alive and the WebKitGTK window mapping on the display.
           # First paint inside a cold sandbox (WebKit user-dir bootstrap
           # plus the startup update check) can take a while — poll for the
@@ -81,15 +81,15 @@ jobs:
           # the flatpak sandbox is the security boundary, not WebKit's.
           DISPLAY=:99 flatpak run \
             --env=WEBKIT_DISABLE_DMABUF_RENDERER=1 --env=LIBGL_ALWAYS_SOFTWARE=1 \
-            site.jrtx.termpilot > app-run.log 2>&1 &
+            site.jrtx.patchbay > app-run.log 2>&1 &
           for _ in $(seq 1 20); do
-            flatpak ps --columns=application | grep -q site.jrtx.termpilot && break
+            flatpak ps --columns=application | grep -q site.jrtx.patchbay && break
             sleep 1
           done
           # The sandboxed process is alive under its own instance. (flatpak
           # run's CLI detaches on non-tty output, so the shell's $! is NOT
           # a liveness signal — flatpak ps is.)
-          flatpak ps --columns=application | grep site.jrtx.termpilot
+          flatpak ps --columns=application | grep site.jrtx.patchbay
           # The window mapped on the display and the embedded backend
           # booted (the GLZ1 runtime layout resolves through
           # /proc/self/exe inside the sandbox). WebKit's cold-sandbox
@@ -97,16 +97,16 @@ jobs:
           # update check) takes tens of seconds on a runner — poll.
           window=""
           for _ in $(seq 1 45); do
-            if DISPLAY=:99 xwininfo -root -tree 2>/dev/null | grep -qi termpilot; then
+            if DISPLAY=:99 xwininfo -root -tree 2>/dev/null | grep -qi patchbay; then
               window="yes"
               break
             fi
-            flatpak ps --columns=application | grep -q site.jrtx.termpilot \
+            flatpak ps --columns=application | grep -q site.jrtx.patchbay \
               || { echo "::error::sandboxed app instance is gone"; break; }
             sleep 2
           done
           [ -n "$window" ] || {
-            echo "::error::no TermPilot window on the display after 90s"
+            echo "::error::no Patchbay window on the display after 90s"
             echo "::group::windows on the display"
             DISPLAY=:99 xwininfo -root -tree 2>/dev/null | head -30 || true
             echo "::endgroup::"
@@ -114,26 +114,26 @@ jobs:
             cat app-run.log || true
             echo "::endgroup::"
             echo "::group::X environment inside the sandbox"
-            timeout 20 env flatpak run --command=sh site.jrtx.termpilot \
+            timeout 20 env flatpak run --command=sh site.jrtx.patchbay \
               -c 'echo DISPLAY=$DISPLAY XAUTHORITY=$XAUTHORITY; ls /tmp/.X11-unix/ 2>&1' || true
             echo "::endgroup::"
             echo "::group::app on a pty (60s cap; script gives flatpak a tty so it stays attached)"
             timeout 60 env DISPLAY=:99 WEBKIT_DISABLE_DMABUF_RENDERER=1 \
               LIBGL_ALWAYS_SOFTWARE=1 \
-              script -qec "flatpak run site.jrtx.termpilot" /dev/null || true
+              script -qec "flatpak run site.jrtx.patchbay" /dev/null || true
             echo "::endgroup::"
             exit 1
           }
-          pkill -f site.jrtx.termpilot || true
+          pkill -f site.jrtx.patchbay || true
           kill "$xvfb_pid" 2>/dev/null || true
       - name: Dump build dirs (diagnosis)
         if: failure()
         run: |
           find .flatpak-builder/build -maxdepth 3 | head -40 || true
-          find . -maxdepth 2 -name "termpilot-linux-*" -o -maxdepth 2 -name "*.tar.gz" | head -10
+          find . -maxdepth 2 -name "patchbay-linux-*" -o -maxdepth 2 -name "*.tar.gz" | head -10
           tail -40 app-run.log 2>/dev/null || true
       - uses: actions/upload-artifact@v4
         with:
           name: flatpak-smoke-x64
-          path: termpilot-*.flatpak*
+          path: patchbay-*.flatpak*
           if-no-files-found: error

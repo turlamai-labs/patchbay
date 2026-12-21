@@ -15,11 +15,11 @@
 
 ;; The database opens lazily on first use: module load must stay pure
 ;; (schema check and raco test load this module; CI has no writable
-;; config dir and tests sandbox via TERMPILOT_DATA_DIR).
+;; config dir and tests sandbox via PATCHBAY_DATA_DIR).
 (define db-box (box #f))
 
 (define (db-path)
-  (build-path (ensure-app-data-dir!) "termpilot.db"))
+  (build-path (ensure-app-data-dir!) "patchbay.db"))
 
 (define (db)
   (or (unbox db-box)

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useApp } from '../state/store';
-import { api, type HostProfile } from '@termpilot/core';
+import { api, type HostProfile } from '@patchbay/core';
 import HostEditor from './HostEditor';
 import { Icon } from './Icon';
 

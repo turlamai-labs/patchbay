@@ -1,13 +1,13 @@
 #lang racket/base
 
-;; TermPilot backend — the Racket engine behind the web terminal UI.
+;; Patchbay backend — the Racket engine behind the web terminal UI.
 ;; Serves the built React frontend from apps/desktop/dist and the /api
 ;; surface: host/snippet store, pty terminal sessions over the ssh
 ;; sidecar (or a local shell), and BYOK AI assistance.
 ;;
-;; Run:  pnpm --filter @termpilot/desktop build   (once)
+;; Run:  pnpm --filter @patchbay/desktop build   (once)
 ;;       racket backend/main.rkt
-;; Dev:  raco glaze dev  /  TERMPILOT_TRANSPORT=http for the HTTP adapter.
+;; Dev:  raco glaze dev  /  PATCHBAY_TRANSPORT=http for the HTTP adapter.
 
 ;; Explicit glaze module imports (the legacy `glaze` facade is a
 ;; compatibility shim; its deprecated re-exports are removed in 0.19.0).
@@ -97,7 +97,7 @@
 ;; The check verifies the Ed25519-signed manifest published as a release
 ;; asset (backend/updater.rkt); a failed check degrades to no banner,
 ;; never to a less-verified one. The legacy plain manifest at
-;; termpilot.jrtx.site stays up for 0.8.0-and-older clients only.
+;; patchbay.jrtx.site stays up for 0.8.0-and-older clients only.
 (define update-box (box #f)) ; (cons checked-at info-or-false)
 
 (define (update-check)
@@ -732,10 +732,10 @@
   ;; Create the schema before the server accepts anything.
   (void (store-init!))
 
-  ;; TERMPILOT_TRANSPORT=http switches to the explicit dev adapter; the
+  ;; PATCHBAY_TRANSPORT=http switches to the explicit dev adapter; the
   ;; production shape is the native GLZ1 carrier (no loopback TCP).
   (define transport
-    (or (let ([v (getenv "TERMPILOT_TRANSPORT")])
+    (or (let ([v (getenv "PATCHBAY_TRANSPORT")])
           (and (member v '("native" "http")) (string->symbol v)))
         'native))
   (run-app
@@ -743,9 +743,9 @@
    #:api api
    #:transport transport
    #:api-token (or (getenv "GLAZE_API_TOKEN") #t)
-   #:title "TermPilot"
+   #:title "Patchbay"
    #:width 1200
    #:height 800
-   #:app-id "termpilot"
+   #:app-id "patchbay"
    #:window-state #t
    #:current-version app-version))

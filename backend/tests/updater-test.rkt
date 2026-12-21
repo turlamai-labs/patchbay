@@ -37,12 +37,12 @@
 
 (test-case "manifest url joins the moving latest release location"
   ;; "" counts as unset (putenv cannot delete entries portably)
-  (putenv "TERMPILOT_UPDATE_MANIFEST" "")
+  (putenv "PATCHBAY_UPDATE_MANIFEST" "")
   (check-equal? (manifest-url)
-                "https://github.com/turlamai/termpilot/releases/latest/download")
-  (putenv "TERMPILOT_UPDATE_MANIFEST" "http://127.0.0.1:9/feed/")
+                "https://github.com/turlamai/patchbay/releases/latest/download")
+  (putenv "PATCHBAY_UPDATE_MANIFEST" "http://127.0.0.1:9/feed/")
   (check-equal? (manifest-url) "http://127.0.0.1:9/feed")
-  (putenv "TERMPILOT_UPDATE_MANIFEST" ""))
+  (putenv "PATCHBAY_UPDATE_MANIFEST" ""))
 
 ;; ---- fixture keypair ----
 

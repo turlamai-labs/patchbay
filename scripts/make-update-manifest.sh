@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build and sign update-manifest.json for a TermPilot release — the family
+# Build and sign update-manifest.json for a Patchbay release — the family
 # feed format (hackdigest, taskly/syncpilot): a single self-contained
 # signed wrapper
 #   { schema, payload(base64), signature{algorithm: ed25519, key_id, value} }
@@ -10,12 +10,12 @@
 #
 #   <tag>       release tag, e.g. v0.9.0 (must match package.json)
 #   <dist-dir>  directory containing the release artifacts:
-#                 termpilot-<ver>-macos-arm64.zip  termpilot-<ver>-macos-x64.zip
-#                 termpilot-<ver>-windows-x64.zip
-#                 termpilot-<ver>-linux-x64.tar.gz  termpilot-<ver>-linux-arm64.tar.gz
+#                 patchbay-<ver>-macos-arm64.zip  patchbay-<ver>-macos-x64.zip
+#                 patchbay-<ver>-windows-x64.zip
+#                 patchbay-<ver>-linux-x64.tar.gz  patchbay-<ver>-linux-arm64.tar.gz
 #   <key-path>  Ed25519 private key PEM or DER
 #               (default: $UPDATE_KEY_PATH, then
-#                ~/.termpilot/update-signing-key.pem)
+#                ~/.patchbay/update-signing-key.pem)
 #
 # Signing runs through the `crypto` package (the libcrypto FFI bundled with
 # the Racket distribution), so no system openssl binary is needed — stock
@@ -25,7 +25,7 @@ set -euo pipefail
 
 TAG="${1:?usage: make-update-manifest.sh <tag> <dist-dir> [key-path]}"
 DIST="${2:?usage: make-update-manifest.sh <tag> <dist-dir> [key-path]}"
-KEY="${3:-${UPDATE_KEY_PATH:-$HOME/.termpilot/update-signing-key.pem}}"
+KEY="${3:-${UPDATE_KEY_PATH:-$HOME/.patchbay/update-signing-key.pem}}"
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 VERSION="${TAG#v}"
@@ -33,20 +33,20 @@ PKG_VERSION="$(node -p "require('$ROOT/package.json').version")"
 [[ "$VERSION" == "$PKG_VERSION" ]] || {
   echo "error: tag $TAG does not match package.json '$PKG_VERSION'" >&2; exit 1; }
 
-for artifact in "$DIST/termpilot-$VERSION-macos-arm64.zip" \
-                "$DIST/termpilot-$VERSION-macos-x64.zip" \
-                "$DIST/termpilot-$VERSION-windows-x64.zip" \
-                "$DIST/termpilot-$VERSION-linux-x64.tar.gz" \
-                "$DIST/termpilot-$VERSION-linux-arm64.tar.gz"; do
+for artifact in "$DIST/patchbay-$VERSION-macos-arm64.zip" \
+                "$DIST/patchbay-$VERSION-macos-x64.zip" \
+                "$DIST/patchbay-$VERSION-windows-x64.zip" \
+                "$DIST/patchbay-$VERSION-linux-x64.tar.gz" \
+                "$DIST/patchbay-$VERSION-linux-arm64.tar.gz"; do
   [[ -f "$artifact" ]] || { echo "error: missing $artifact" >&2; exit 1; }
 done
 [[ -f "$KEY" ]] || {
   echo "error: missing signing key $KEY (see scripts/update-keys.sh)" >&2; exit 1; }
 
-BASE_URL="${RELEASE_ASSET_BASE_URL:-https://github.com/turlamai/termpilot/releases/download/$TAG}"
-KEY_ID="termpilot-2026-11"
+BASE_URL="${RELEASE_ASSET_BASE_URL:-https://github.com/turlamai/patchbay/releases/download/$TAG}"
+KEY_ID="patchbay-2026-11"
 
-SCRIPT="$(mktemp "${TMPDIR:-/tmp}/termpilot-manifest-XXXXXX.rkt")"
+SCRIPT="$(mktemp "${TMPDIR:-/tmp}/patchbay-manifest-XXXXXX.rkt")"
 trap 'rm -f "$SCRIPT"' EXIT
 
 cat > "$SCRIPT" <<'RKT'
@@ -129,7 +129,7 @@ cat > "$SCRIPT" <<'RKT'
           (p2 (date-hour d)) (p2 (date-minute d)) (p2 (date-second d))))
 
 (define manifest
-  (update-manifest "io.glaze.TermPilot"
+  (update-manifest "io.glaze.Patchbay"
                    version
                    1
                    'stable
@@ -139,15 +139,15 @@ cat > "$SCRIPT" <<'RKT'
                    #t
                    100
                    (list (artifact 'macos 'arm64
-                                   (format "termpilot-~a-macos-arm64.zip" version) 'zip)
+                                   (format "patchbay-~a-macos-arm64.zip" version) 'zip)
                          (artifact 'macos 'x64
-                                   (format "termpilot-~a-macos-x64.zip" version) 'zip)
+                                   (format "patchbay-~a-macos-x64.zip" version) 'zip)
                          (artifact 'windows 'x64
-                                   (format "termpilot-~a-windows-x64.zip" version) 'zip)
+                                   (format "patchbay-~a-windows-x64.zip" version) 'zip)
                          (artifact 'linux 'x64
-                                   (format "termpilot-~a-linux-x64.tar.gz" version) 'targz)
+                                   (format "patchbay-~a-linux-x64.tar.gz" version) 'targz)
                          (artifact 'linux 'arm64
-                                   (format "termpilot-~a-linux-arm64.tar.gz" version) 'targz))))
+                                   (format "patchbay-~a-linux-arm64.tar.gz" version) 'targz))))
 
 ;; update-manifest->payload-bytes validates the struct against the manifest
 ;; schema before signing, so a malformed manifest fails the release instead

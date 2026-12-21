@@ -1,12 +1,12 @@
 #lang racket/base
 (require rackunit json racket/port racket/file racket/runtime-path)
 (define-runtime-path server "../mcp.rkt")
-(define dir (make-temporary-file "termpilot-mcp-~a" 'directory))
+(define dir (make-temporary-file "patchbay-mcp-~a" 'directory))
 (dynamic-wind
  void
  (lambda ()
    (define env (environment-variables-copy (current-environment-variables)))
-   (environment-variables-set! env #"TERMPILOT_DATA_DIR" (path->bytes dir))
+   (environment-variables-set! env #"PATCHBAY_DATA_DIR" (path->bytes dir))
    (define requests
      (list (hasheq 'jsonrpc "2.0" 'id 1 'method "tools/list")
            (hasheq 'jsonrpc "2.0" 'id 2 'method "initialize"

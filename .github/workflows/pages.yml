@@ -1,6 +1,6 @@
 name: Pages
 
-# Deploys termpilot.jrtx.site from site/ (bilingual product homepage).
+# Deploys patchbay.jrtx.site from site/ (bilingual product homepage).
 # Pages must be enabled with the "GitHub Actions" build type.
 on:
   push:

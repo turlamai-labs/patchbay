@@ -8,7 +8,7 @@
 // current prefs from the store — no stale closures.
 
 import { useEffect, useRef, useState } from 'react';
-import { api, type HostProfile } from '@termpilot/core';
+import { api, type HostProfile } from '@patchbay/core';
 import { useApp, type SerialPrefs } from '../state/store';
 import { confirmDialog, toast } from '../state/feedback';
 import HostEditor from './HostEditor';
