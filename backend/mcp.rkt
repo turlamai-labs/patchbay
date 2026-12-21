@@ -1,6 +1,6 @@
 #lang racket/base
 
-;; TermPilot MCP server (stdio, shared transport): a coding agent's
+;; Patchbay MCP server (stdio, shared transport): a coding agent's
 ;; terminal-access surface over the same store the app and CLI use.
 ;; Tools:
 ;;   list_hosts       -> host labels + addresses
@@ -29,7 +29,7 @@
 
 
 (define server-info
-  (hasheq 'name "termpilot" 'version "0.3.0"))
+  (hasheq 'name "patchbay" 'version "0.3.0"))
 
 (define (tool-list)
   (list

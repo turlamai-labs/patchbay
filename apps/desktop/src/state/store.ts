@@ -3,7 +3,7 @@
 // rings live here so the AI palette can use recent terminal context.
 
 import { create } from 'zustand';
-import { api, type HostProfile } from '@termpilot/core';
+import { api, type HostProfile } from '@patchbay/core';
 import { detectLang, translate, type Lang } from '../i18n';
 import { serialFaultText } from '../utils';
 import { toast } from './feedback';
@@ -81,7 +81,7 @@ let idSeq = 0;
 const nextId = () => `t${Date.now().toString(36)}${(idSeq++).toString(36)}`;
 
 function detectTheme(): Theme {
-  const stored = localStorage.getItem('termpilot-theme');
+  const stored = localStorage.getItem('patchbay-theme');
   if (stored === 'light' || stored === 'dark' || stored === 'system') {
     return stored;
   }
@@ -189,9 +189,9 @@ export const useApp = create<AppState>((set, get) => ({
   selections: {},
   broadcastTabs: {},
   serial: {},
-  termThemeId: localStorage.getItem('termpilot-termtheme') ?? 'pilot-dark',
+  termThemeId: localStorage.getItem('patchbay-termtheme') ?? 'pilot-dark',
   // Contract default is 14 (DESIGN.md §视觉); a stored value wins.
-  termFontSize: Number(localStorage.getItem('termpilot-fontsize') ?? 14) || 14,
+  termFontSize: Number(localStorage.getItem('patchbay-fontsize') ?? 14) || 14,
 
   initSerial: (sessionId, prefs) => {
     const serial = { ...get().serial };
@@ -236,12 +236,12 @@ export const useApp = create<AppState>((set, get) => ({
   setView: (v) => set({ view: v }),
 
   setLang: (l) => {
-    localStorage.setItem('termpilot-lang', l);
+    localStorage.setItem('patchbay-lang', l);
     set({ lang: l });
   },
 
   setTheme: (t) => {
-    localStorage.setItem('termpilot-theme', t);
+    localStorage.setItem('patchbay-theme', t);
     set({ theme: t });
   },
 
@@ -436,8 +436,8 @@ export const useApp = create<AppState>((set, get) => ({
   setQuickConnect: (open) => set({ quickConnectOpen: open }),
 
   setTermPrefs: (themeId, fontSize) => {
-    localStorage.setItem('termpilot-termtheme', themeId);
-    localStorage.setItem('termpilot-fontsize', String(fontSize));
+    localStorage.setItem('patchbay-termtheme', themeId);
+    localStorage.setItem('patchbay-fontsize', String(fontSize));
     set({ termThemeId: themeId, termFontSize: fontSize });
   },
 

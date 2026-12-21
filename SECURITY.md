@@ -1,6 +1,6 @@
 # Security Policy
 
-TermPilot is local-first: hosts, snippets and settings live in a local
+Patchbay is local-first: hosts, snippets and settings live in a local
 SQLite database in the app data directory, SSH sessions run through
 the system OpenSSH, and private keys stay in `~/.ssh` where OpenSSH
 put them. Reports are taken seriously and handled quickly.
@@ -25,14 +25,14 @@ In scope:
   host store (`backend/store.rkt` — auth-type, identity-file paths).
   Password and passphrase prompts must flow through the real PTY to
   the user, never be sniffed, logged or stored.
-- Host key verification: the `StrictHostKeyChecking` policy TermPilot
+- Host key verification: the `StrictHostKeyChecking` policy Patchbay
   passes to OpenSSH (per-profile, default `accept-new` — TOFU; changed
   keys hard-fail), and the known-hosts manager's inventory and removal
   of `~/.ssh/known_hosts` (`backend/knownhosts.rkt` — hashed `|1|`
   entries are listed with the hash intact, removal matches whole
   entries and never corrupts the file).
 - The update check: the Ed25519-signed manifest fetched from
-  `https://github.com/turlamai/termpilot/releases/latest/download/update-manifest.json`
+  `https://github.com/turlamai/patchbay/releases/latest/download/update-manifest.json`
   and verified against the public key embedded in
   `backend/updater.rkt` (wrapper schema + key id via `glaze/update`,
   signature via the crypto package's libcrypto FFI). The check is
@@ -40,7 +40,7 @@ In scope:
   nothing is downloaded or installed automatically. Any move toward
   auto-install is a bug; so is degrading the check to accept an
   unsigned manifest, a foreign key id, or an HTTP (non-TLS) feed. The
-  unsigned manifest at termpilot.jrtx.site serves 0.8.0-and-older
+  unsigned manifest at patchbay.jrtx.site serves 0.8.0-and-older
   clients only and is never read by the current backend.
 - The AI send path: the BYOK API key lives in a 0600 settings file in
   the app data directory, is held by the Racket backend and never
@@ -65,7 +65,7 @@ their upstreams; social engineering; physical access.
   loopback. Outbound network is: the SSH/SFTP connections you initiate
   (via the OpenSSH sidecar), the LLM endpoint you configured, and the
   update check.
-- **TermPilot never speaks the SSH protocol itself.** Sessions,
+- **Patchbay never speaks the SSH protocol itself.** Sessions,
   tunnels, forwarding and SFTP all execute the system OpenSSH as a
   sidecar, so host key verification, agent forwarding, ProxyJump and
   config-file semantics are exactly the OpenSSH implementation the OS
@@ -74,7 +74,7 @@ their upstreams; social engineering; physical access.
   `BatchMode=yes` so it can never fall into an interactive password
   prompt on the machine's behalf; interactive password/passphrase
   entry happens only through the visible terminal session.
-- **Local data is plain SQLite and plain files** (`termpilot.db`, the
+- **Local data is plain SQLite and plain files** (`patchbay.db`, the
   settings file, session records) under the platform data directory,
   protected by OS user permissions — not encrypted. Nothing here is
   telemetry: host lists, snippets and session output stay on disk and
@@ -84,7 +84,7 @@ their upstreams; social engineering; physical access.
   manifest is an Ed25519-signed wrapper (family feed format:
   `{schema, payload, signature{ed25519, key_id, value}}`) published as
   a GitHub release asset; the backend verifies the signature against
-  the embedded public key and the pinned key id (`termpilot-2026-11`)
+  the embedded public key and the pinned key id (`patchbay-2026-11`)
   before trusting anything inside it. The private key exists only in
   the `UPDATE_ED25519_PRIVATE_KEY` CI secret and locally outside the
   repository. Releases also publish a checked `SHA256SUMS` covering

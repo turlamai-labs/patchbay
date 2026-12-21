@@ -1,6 +1,6 @@
-# Contributing to TermPilot
+# Contributing to Patchbay
 
-Thank you for looking under the hood. TermPilot is free software
+Thank you for looking under the hood. Patchbay is free software
 (AGPL-3.0, see [LICENSE](LICENSE)): by submitting a pull request you
 agree your contribution is licensed under AGPL-3.0.
 
@@ -54,7 +54,7 @@ before any release tag.
 
 ## Reporting issues
 
-Include: OS + version, TermPilot version, installation shape (DMG /
+Include: OS + version, Patchbay version, installation shape (DMG /
 portable zip / MSI / deb / rpm / AppImage / tar.gz),
 steps to reproduce, and for session issues the connection type (SSH /
 local / telnet / mosh / serial / SFTP) plus the terminal output.

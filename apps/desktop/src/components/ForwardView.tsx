@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { api, type ForwardRule } from '@termpilot/core';
+import { api, type ForwardRule } from '@patchbay/core';
 import { useApp } from '../state/store';
 import { confirmDialog, toast } from '../state/feedback';
 

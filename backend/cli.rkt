@@ -1,7 +1,7 @@
 #!/usr/bin/env racket
 #lang racket/base
 
-;; TermPilot CLI — the deterministic, agent-facing surface (family
+;; Patchbay CLI — the deterministic, agent-facing surface (family
 ;; idiom: exit codes that never lie, JSON on --json, no implicit
 ;; network). Subcommands:
 ;;   hosts                 list host profiles (label, address, tags)
@@ -192,7 +192,7 @@
         [(list "run" reference command-parts ...)
          (cmd-run reference (string-join command-parts " ") timeout-arg)]
         [(list)
-         (displayln "usage: termpilot hosts|snippets|transports|logs|evidence <logfile>|summarize [file|-]|run <host> <command...> [--timeout N] [--json]")
+         (displayln "usage: patchbay hosts|snippets|transports|logs|evidence <logfile>|summarize [file|-]|run <host> <command...> [--timeout N] [--json]")
          1]
         [_ (displayln "unknown subcommand") 1])))
   (exit (if (exact-integer? result) result 0)))

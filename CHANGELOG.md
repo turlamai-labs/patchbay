@@ -1,10 +1,23 @@
 # Changelog
 
-All notable changes to TermPilot are documented here. Format follows
+All notable changes to Patchbay are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/); versions follow
 [SemVer](https://semver.org/).
 
 ## [Unreleased]
+
+### Changed
+
+- **Renamed from TermPilot to Patchbay.** The product, the application
+  identifiers (`site.jrtx.patchbay`), the Flatpak app id, the release
+  assets, the workflows, the docs and the project site
+  (`patchbay.jrtx.site`) all carry the new name, and the icon is now a
+  patch panel instead of a terminal prompt. The built-in terminal theme
+  ids keep their old `pilot-dark` / `pilot-light` ids so saved settings
+  keep working; only their display names changed to Patchbay Dark /
+  Patchbay Light. Existing installs will not see updates under the new
+  identifier because the published update manifest is keyed by the old
+  one — reinstall from the new release to continue receiving updates.
 
 ## [0.9.0] — 2026-11-18
 
@@ -49,17 +62,17 @@ the console, move files, start the debugger.
   availability.
 - Ed25519-signed update feed: releases publish a signed
   `update-manifest.json` (family feed format, key id
-  `termpilot-2026-11`) as a release asset; the backend
+  `patchbay-2026-11`) as a release asset; the backend
   (`backend/updater.rkt`) verifies the signature against the embedded
   public key before showing the update banner. Behavior is unchanged
   — notify-and-open, nothing auto-installed; the trust chain upgrades
   from an unsigned site-manifest pointer to a verified feed. The
-  unsigned manifest at termpilot.jrtx.site stays for 0.8.0-and-older
+  unsigned manifest at patchbay.jrtx.site stays for 0.8.0-and-older
   clients only. Release pipelines fail closed: no
   `UPDATE_ED25519_PRIVATE_KEY` secret, no release.
 - Build-provenance attestations for the ten versioned release payloads
   (`actions/attest-build-provenance`; `gh attestation verify`).
-- Flatpak bundles (`termpilot-<version>-linux-x64.flatpak`) join the
+- Flatpak bundles (`patchbay-<version>-linux-x64.flatpak`) join the
   Linux release set. The payload needs no modules beyond the GNOME 50
   runtime (readelf: glibc + libz only; WebKitGTK/GTK3 and OpenSSL 3
   ship in the runtime). `SHA256SUMS` covers 11 versioned payloads.
@@ -76,7 +89,7 @@ the console, move files, start the debugger.
 - **arm64 Linux packages ship alongside x64.** The release pipeline's
   Linux leg is a matrix (ubuntu-latest + ubuntu-24.04-arm) producing
   deb/rpm/AppImage/flatpak/tar.gz for aarch64, mirroring the x64 leg
-  (termpilot#10). glaze already stamps the native architecture into
+  (patchbay#10). glaze already stamps the native architecture into
   deb (`Architecture: arm64`) and rpm (`BuildArch: aarch64`); the
   workflow gains the aarch64 appimagetool and the aarch64 GNOME 50
   flatpak runtime. The signed update feed carries the arm64 tar.gz
@@ -200,7 +213,7 @@ the update chain.
 - Materials: modal dim+blur and entrance motion; toast notifications;
   promise-based in-app confirm dialogs replace window.confirm/alert.
 - Updater: notify-and-open — the release pipeline publishes an update
-  manifest to termpilot.jrtx.site, the app checks it (1 h cache,
+  manifest to patchbay.jrtx.site, the app checks it (1 h cache,
   semver compare) and offers a dismissible banner. Silent auto-install
   waits for the 1.0 signed chain.
 - M2 additions: snippet groups + broadcast run, key import and
@@ -274,13 +287,13 @@ product surface (bilingual README, pricing plan, homepage, CI).
   decision record, agent contract, product homepage, CI and release
   workflows.
 
-[Unreleased]: https://github.com/turlamai/termpilot/compare/v0.9.0...HEAD
-[0.9.0]: https://github.com/turlamai/termpilot/compare/v0.8.0...v0.9.0
-[0.8.0]: https://github.com/turlamai/termpilot/compare/v0.7.0...v0.8.0
-[0.7.0]: https://github.com/turlamai/termpilot/compare/v0.6.0...v0.7.0
-[0.6.0]: https://github.com/turlamai/termpilot/compare/v0.5.0...v0.6.0
-[0.5.0]: https://github.com/turlamai/termpilot/compare/v0.4.0...v0.5.0
-[0.4.0]: https://github.com/turlamai/termpilot/compare/v0.3.0...v0.4.0
-[0.3.0]: https://github.com/turlamai/termpilot/compare/v0.2.0...v0.3.0
-[0.2.0]: https://github.com/turlamai/termpilot/compare/v0.1.0...v0.2.0
-[0.1.0]: https://github.com/turlamai/termpilot/releases/tag/v0.1.0
+[Unreleased]: https://github.com/turlamai/patchbay/compare/v0.9.0...HEAD
+[0.9.0]: https://github.com/turlamai/patchbay/compare/v0.8.0...v0.9.0
+[0.8.0]: https://github.com/turlamai/patchbay/compare/v0.7.0...v0.8.0
+[0.7.0]: https://github.com/turlamai/patchbay/compare/v0.6.0...v0.7.0
+[0.6.0]: https://github.com/turlamai/patchbay/compare/v0.5.0...v0.6.0
+[0.5.0]: https://github.com/turlamai/patchbay/compare/v0.4.0...v0.5.0
+[0.4.0]: https://github.com/turlamai/patchbay/compare/v0.3.0...v0.4.0
+[0.3.0]: https://github.com/turlamai/patchbay/compare/v0.2.0...v0.3.0
+[0.2.0]: https://github.com/turlamai/patchbay/compare/v0.1.0...v0.2.0
+[0.1.0]: https://github.com/turlamai/patchbay/releases/tag/v0.1.0

@@ -139,7 +139,7 @@ export default function App() {
           </div>
         ) : (
           <div className="welcome">
-            <h2>TermPilot</h2>
+            <h2>Patchbay</h2>
             <WelcomeBody />
           </div>
         )}

@@ -8,7 +8,7 @@
 // the external service config).
 
 import { useState } from 'react';
-import { api, type ToolConfig } from '@termpilot/core';
+import { api, type ToolConfig } from '@patchbay/core';
 import { useApp } from '../state/store';
 import { toast } from '../state/feedback';
 

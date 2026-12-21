@@ -1,4 +1,4 @@
-# TermPilot agent contract
+# Patchbay agent contract
 
 ## 家族设计（必读入口）
 

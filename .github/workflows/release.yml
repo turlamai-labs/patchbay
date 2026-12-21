@@ -137,31 +137,31 @@ jobs:
           # (BuildArch) and the AppImage payload.
           raco glaze build \
             --entry backend/main.rkt \
-            --name TermPilot \
+            --name Patchbay \
             --version "$VERSION" \
             --installer \
             --out dist
-          # glaze emits TermPilot.{deb,rpm,AppImage} (app-name case, no
+          # glaze emits Patchbay.{deb,rpm,AppImage} (app-name case, no
           # version); rename to the family asset form.
-          test -f dist/TermPilot.deb
-          test -f dist/TermPilot.rpm
-          test -f dist/TermPilot.AppImage
-          mv dist/TermPilot.deb      "termpilot-$VERSION-linux-${{ matrix.arch }}.deb"
-          mv dist/TermPilot.rpm      "termpilot-$VERSION-linux-${{ matrix.arch }}.rpm"
-          mv dist/TermPilot.AppImage "termpilot-$VERSION-linux-${{ matrix.arch }}.AppImage"
+          test -f dist/Patchbay.deb
+          test -f dist/Patchbay.rpm
+          test -f dist/Patchbay.AppImage
+          mv dist/Patchbay.deb      "patchbay-$VERSION-linux-${{ matrix.arch }}.deb"
+          mv dist/Patchbay.rpm      "patchbay-$VERSION-linux-${{ matrix.arch }}.rpm"
+          mv dist/Patchbay.AppImage "patchbay-$VERSION-linux-${{ matrix.arch }}.AppImage"
 
       - name: Tarball (the portable runtime, installers excluded)
         run: |
           # AppDir is appimagetool's staging tree (a duplicate launcher, icon
           # and desktop file), not part of the portable runtime.
-          (cd dist && tar czf "../termpilot-$VERSION-linux-${{ matrix.arch }}.tar.gz" \
+          (cd dist && tar czf "../patchbay-$VERSION-linux-${{ matrix.arch }}.tar.gz" \
             $(ls | grep -v -E '\.(sha256|deb|rpm|AppImage)$' | grep -v '^AppDir$'))
 
       # Flatpak bundle from the tarball built above (the Linux
       # distribution contract's last format). The manifest template
       # declares the exact dependency closure against the GNOME 50
       # runtime (see the readelf evidence in
-      # flatpak/site.jrtx.termpilot.yml — no extra modules).
+      # flatpak/site.jrtx.patchbay.yml — no extra modules).
       - name: Flatpak bundle
         run: |
           set -euo pipefail
@@ -181,27 +181,27 @@ jobs:
           # The manifest template carries version/arch/sha placeholders so
           # the archive source's checksum is exact per release. The
           # tarball sits at the repo root ("Tarball" above).
-          tarball="termpilot-$VERSION-linux-${{ matrix.arch }}.tar.gz"
+          tarball="patchbay-$VERSION-linux-${{ matrix.arch }}.tar.gz"
           test -s "$tarball"
           SHA="$(sha256sum "$tarball" | cut -d' ' -f1)"
           sed -e "s/__VERSION__/${VERSION}/" -e "s/__ARCH__/${{ matrix.arch }}/" \
               -e "s/__SHA256__/${SHA}/" \
-              flatpak/site.jrtx.termpilot.yml > site.jrtx.termpilot.gen.yml
+              flatpak/site.jrtx.patchbay.yml > site.jrtx.patchbay.gen.yml
           # --disable-rofiles-fuse: runners have no /dev/fuse.
           flatpak-builder --user --force-clean --disable-rofiles-fuse \
-            --repo=flatpak-repo flatpak-build site.jrtx.termpilot.gen.yml
+            --repo=flatpak-repo flatpak-build site.jrtx.patchbay.gen.yml
           flatpak build-bundle flatpak-repo \
-            "termpilot-$VERSION-linux-${{ matrix.arch }}.flatpak" site.jrtx.termpilot stable
-          rm -rf flatpak-build flatpak-repo site.jrtx.termpilot.gen.yml
-          test -f "termpilot-$VERSION-linux-${{ matrix.arch }}.flatpak"
+            "patchbay-$VERSION-linux-${{ matrix.arch }}.flatpak" site.jrtx.patchbay stable
+          rm -rf flatpak-build flatpak-repo site.jrtx.patchbay.gen.yml
+          test -f "patchbay-$VERSION-linux-${{ matrix.arch }}.flatpak"
 
       - name: Per-asset .sha256 sidecars
         run: |
-          for f in termpilot-$VERSION-linux-${{ matrix.arch }}.tar.gz \
-                   termpilot-$VERSION-linux-${{ matrix.arch }}.deb \
-                   termpilot-$VERSION-linux-${{ matrix.arch }}.rpm \
-                   termpilot-$VERSION-linux-${{ matrix.arch }}.AppImage \
-                   termpilot-$VERSION-linux-${{ matrix.arch }}.flatpak; do
+          for f in patchbay-$VERSION-linux-${{ matrix.arch }}.tar.gz \
+                   patchbay-$VERSION-linux-${{ matrix.arch }}.deb \
+                   patchbay-$VERSION-linux-${{ matrix.arch }}.rpm \
+                   patchbay-$VERSION-linux-${{ matrix.arch }}.AppImage \
+                   patchbay-$VERSION-linux-${{ matrix.arch }}.flatpak; do
             sha256sum "$f" > "$f.sha256"
           done
 
@@ -210,16 +210,16 @@ jobs:
         with:
           name: linux-${{ matrix.arch }}
           path: |
-            termpilot-*-linux-${{ matrix.arch }}.tar.gz
-            termpilot-*-linux-${{ matrix.arch }}.tar.gz.sha256
-            termpilot-*-linux-${{ matrix.arch }}.deb
-            termpilot-*-linux-${{ matrix.arch }}.deb.sha256
-            termpilot-*-linux-${{ matrix.arch }}.rpm
-            termpilot-*-linux-${{ matrix.arch }}.rpm.sha256
-            termpilot-*-linux-${{ matrix.arch }}.AppImage
-            termpilot-*-linux-${{ matrix.arch }}.AppImage.sha256
-            termpilot-*-linux-${{ matrix.arch }}.flatpak
-            termpilot-*-linux-${{ matrix.arch }}.flatpak.sha256
+            patchbay-*-linux-${{ matrix.arch }}.tar.gz
+            patchbay-*-linux-${{ matrix.arch }}.tar.gz.sha256
+            patchbay-*-linux-${{ matrix.arch }}.deb
+            patchbay-*-linux-${{ matrix.arch }}.deb.sha256
+            patchbay-*-linux-${{ matrix.arch }}.rpm
+            patchbay-*-linux-${{ matrix.arch }}.rpm.sha256
+            patchbay-*-linux-${{ matrix.arch }}.AppImage
+            patchbay-*-linux-${{ matrix.arch }}.AppImage.sha256
+            patchbay-*-linux-${{ matrix.arch }}.flatpak
+            patchbay-*-linux-${{ matrix.arch }}.flatpak.sha256
           if-no-files-found: error
 
   macos:
@@ -295,7 +295,7 @@ jobs:
             dbl=$((spec * 2))
             sips -z $dbl $dbl assets/icon-1024.png --out "$ICONSET/icon_${spec}x${spec}@2x.png" >/dev/null
           done
-          iconutil -c icns "$ICONSET" -o dist/TermPilot.icns
+          iconutil -c icns "$ICONSET" -o dist/Patchbay.icns
           rm -rf "$ICONSET"
 
       - name: Provision Developer ID certificate
@@ -345,9 +345,9 @@ jobs:
         run: |
           raco glaze build \
             --entry backend/main.rkt \
-            --name TermPilot \
+            --name Patchbay \
             --version "$VERSION" \
-            --icon dist/TermPilot.icns \
+            --icon dist/Patchbay.icns \
             --sign "$MACOS_SIGN_IDENTITY" \
             --out dist
       - name: Package app bundle (ad-hoc dispatch smoke)
@@ -355,9 +355,9 @@ jobs:
         run: |
           raco glaze build \
             --entry backend/main.rkt \
-            --name TermPilot \
+            --name Patchbay \
             --version "$VERSION" \
-            --icon dist/TermPilot.icns \
+            --icon dist/Patchbay.icns \
             --sign - \
             --out dist
       - name: Release requires signing credentials
@@ -372,26 +372,26 @@ jobs:
           set -euo pipefail
           SUBMISSION="$RUNNER_TEMP/app-notary.zip"
           rm -f "$SUBMISSION"
-          ditto -c -k --keepParent dist/TermPilot.app "$SUBMISSION"
+          ditto -c -k --keepParent dist/Patchbay.app "$SUBMISSION"
           xcrun notarytool submit "$SUBMISSION" --keychain-profile ASC_NOTARY --wait
-          xcrun stapler staple dist/TermPilot.app
+          xcrun stapler staple dist/Patchbay.app
           rm -f "$SUBMISSION"
 
       - name: Portable zip (.app at the archive root)
         run: |
-          ditto -c -k --keepParent dist/TermPilot.app "termpilot-$VERSION-macos-${{ matrix.arch }}.zip"
+          ditto -c -k --keepParent dist/Patchbay.app "patchbay-$VERSION-macos-${{ matrix.arch }}.zip"
 
       - name: DMG (drag to Applications)
         run: |
           set -euo pipefail
-          dmg="termpilot-$VERSION-macos-${{ matrix.arch }}.dmg"
+          dmg="patchbay-$VERSION-macos-${{ matrix.arch }}.dmg"
           staging="$(mktemp -d)/dmg-stage"
           mkdir -p "$staging"
-          cp -R dist/TermPilot.app "$staging/"
+          cp -R dist/Patchbay.app "$staging/"
           ln -s /Applications "$staging/Applications"
           created=""
           for attempt in 1 2 3; do
-            if hdiutil create -volname TermPilot -srcfolder "$staging" -ov -format UDZO "$dmg"; then
+            if hdiutil create -volname Patchbay -srcfolder "$staging" -ov -format UDZO "$dmg"; then
               created="yes"; break
             fi
             echo "hdiutil create attempt $attempt failed; retrying in 5s"
@@ -403,16 +403,16 @@ jobs:
         if: env.MACOS_SIGNING_CONFIGURED == 'true'
         run: |
           set -euo pipefail
-          DMG="termpilot-$VERSION-macos-${{ matrix.arch }}.dmg"
+          DMG="patchbay-$VERSION-macos-${{ matrix.arch }}.dmg"
           xcrun notarytool submit "$DMG" --keychain-profile ASC_NOTARY --wait
           xcrun stapler staple "$DMG"
-          xcrun stapler validate dist/TermPilot.app
+          xcrun stapler validate dist/Patchbay.app
           xcrun stapler validate "$DMG"
-          spctl --assess --type execute dist/TermPilot.app
+          spctl --assess --type execute dist/Patchbay.app
 
       - name: Per-asset .sha256 sidecars
         run: |
-          for f in termpilot-$VERSION-macos-${{ matrix.arch }}.zip termpilot-$VERSION-macos-${{ matrix.arch }}.dmg; do
+          for f in patchbay-$VERSION-macos-${{ matrix.arch }}.zip patchbay-$VERSION-macos-${{ matrix.arch }}.dmg; do
             shasum -a 256 "$f" > "$f.sha256"
           done
 
@@ -421,9 +421,9 @@ jobs:
         with:
           name: macos-${{ matrix.arch }}
           path: |
-            termpilot-*-macos-*.zip
-            termpilot-*-macos-*.dmg
-            termpilot-*-macos-*.sha256
+            patchbay-*-macos-*.zip
+            patchbay-*-macos-*.dmg
+            patchbay-*-macos-*.sha256
           if-no-files-found: error
 
   windows:
@@ -483,42 +483,42 @@ jobs:
           # falling back to NSIS/zip by tool availability — the test -f
           # gate below makes a silent degradation a hard failure).
           # Derive a genuine multi-size Windows icon from the existing
-          # TermPilot visual identity; reuse it for the EXE and MSI app entry.
+          # Patchbay visual identity; reuse it for the EXE and MSI app entry.
           python -m pip install --disable-pip-version-check Pillow==11.3.0
           python -c "from PIL import Image; Image.open('assets/icon-512.png').convert('RGBA').save('assets/installer.ico', format='ICO', sizes=[(16,16),(24,24),(32,32),(48,48),(64,64),(128,128),(256,256)])"
           raco glaze build \
             --entry backend/main.rkt \
-            --name TermPilot \
+            --name Patchbay \
             --version "$VERSION" \
             --publisher 'Turing Lambda' \
             --icon assets/installer.ico \
             --installer \
             --out dist
-          # glaze emits TermPilot.msi (no version in the name); rename
+          # glaze emits Patchbay.msi (no version in the name); rename
           # to the family asset form.
-          test -f dist/TermPilot.msi
-          mv dist/TermPilot.msi "termpilot-$VERSION-windows-x64.msi"
+          test -f dist/Patchbay.msi
+          mv dist/Patchbay.msi "patchbay-$VERSION-windows-x64.msi"
 
       - name: Portable zip
         shell: pwsh
         run: |
-          Compress-Archive -Path dist/* -DestinationPath "termpilot-$env:VERSION-windows-x64.zip"
+          Compress-Archive -Path dist/* -DestinationPath "patchbay-$env:VERSION-windows-x64.zip"
 
       - name: Per-asset .sha256 sidecars
         shell: bash
         run: |
-          sha256sum termpilot-$VERSION-windows-x64.zip > termpilot-$VERSION-windows-x64.zip.sha256
-          sha256sum termpilot-$VERSION-windows-x64.msi > termpilot-$VERSION-windows-x64.msi.sha256
+          sha256sum patchbay-$VERSION-windows-x64.zip > patchbay-$VERSION-windows-x64.zip.sha256
+          sha256sum patchbay-$VERSION-windows-x64.msi > patchbay-$VERSION-windows-x64.msi.sha256
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
           name: windows-x64
           path: |
-            termpilot-*-windows-x64.zip
-            termpilot-*-windows-x64.zip.sha256
-            termpilot-*-windows-x64.msi
-            termpilot-*-windows-x64.msi.sha256
+            patchbay-*-windows-x64.zip
+            patchbay-*-windows-x64.zip.sha256
+            patchbay-*-windows-x64.msi
+            patchbay-*-windows-x64.msi.sha256
           if-no-files-found: error
 
   publish:
@@ -565,14 +565,14 @@ jobs:
             macos-arm64.dmg macos-arm64.zip \
             macos-x64.dmg macos-x64.zip \
             windows-x64.msi windows-x64.zip; do
-            name="termpilot-$VERSION-$suffix"
+            name="patchbay-$VERSION-$suffix"
             test -s "artifacts/$name" || { echo "::error::Missing or empty $name"; exit 1; }
             cp "artifacts/$name" public/
           done
           expected=16
           found="$(find public -maxdepth 1 -type f | wc -l)"
           test "$found" -eq "$expected" || { echo "::error::public/ holds $found files, expected $expected"; exit 1; }
-          (cd public && sha256sum termpilot-* | LC_ALL=C sort -k2 > SHA256SUMS && sha256sum --check SHA256SUMS)
+          (cd public && sha256sum patchbay-* | LC_ALL=C sort -k2 > SHA256SUMS && sha256sum --check SHA256SUMS)
           test "$(grep -c '^' public/SHA256SUMS)" -eq "$expected"
 
       # The signed update feed is a release asset (the app reads
@@ -623,25 +623,25 @@ jobs:
           # published set is exactly the verified public/ payload
           # (sixteen payloads + SHA256SUMS + the signed update manifest).
           gh release create "v$VERSION" \
-            public/termpilot-"$VERSION"-linux-x64.tar.gz \
-            public/termpilot-"$VERSION"-linux-x64.deb \
-            public/termpilot-"$VERSION"-linux-x64.rpm \
-            public/termpilot-"$VERSION"-linux-x64.AppImage \
-            public/termpilot-"$VERSION"-linux-x64.flatpak \
-            public/termpilot-"$VERSION"-linux-arm64.tar.gz \
-            public/termpilot-"$VERSION"-linux-arm64.deb \
-            public/termpilot-"$VERSION"-linux-arm64.rpm \
-            public/termpilot-"$VERSION"-linux-arm64.AppImage \
-            public/termpilot-"$VERSION"-linux-arm64.flatpak \
-            public/termpilot-"$VERSION"-macos-arm64.dmg \
-            public/termpilot-"$VERSION"-macos-arm64.zip \
-            public/termpilot-"$VERSION"-macos-x64.dmg \
-            public/termpilot-"$VERSION"-macos-x64.zip \
-            public/termpilot-"$VERSION"-windows-x64.msi \
-            public/termpilot-"$VERSION"-windows-x64.zip \
+            public/patchbay-"$VERSION"-linux-x64.tar.gz \
+            public/patchbay-"$VERSION"-linux-x64.deb \
+            public/patchbay-"$VERSION"-linux-x64.rpm \
+            public/patchbay-"$VERSION"-linux-x64.AppImage \
+            public/patchbay-"$VERSION"-linux-x64.flatpak \
+            public/patchbay-"$VERSION"-linux-arm64.tar.gz \
+            public/patchbay-"$VERSION"-linux-arm64.deb \
+            public/patchbay-"$VERSION"-linux-arm64.rpm \
+            public/patchbay-"$VERSION"-linux-arm64.AppImage \
+            public/patchbay-"$VERSION"-linux-arm64.flatpak \
+            public/patchbay-"$VERSION"-macos-arm64.dmg \
+            public/patchbay-"$VERSION"-macos-arm64.zip \
+            public/patchbay-"$VERSION"-macos-x64.dmg \
+            public/patchbay-"$VERSION"-macos-x64.zip \
+            public/patchbay-"$VERSION"-windows-x64.msi \
+            public/patchbay-"$VERSION"-windows-x64.zip \
             public/SHA256SUMS \
             public/update-manifest.json \
-            --title "TermPilot v$VERSION" \
+            --title "Patchbay v$VERSION" \
             --notes-file RELEASE-NOTES.md
 
       # Build provenance for the sixteen versioned payloads (the checksum
@@ -650,7 +650,7 @@ jobs:
       - name: Attest build provenance (16 versioned payloads)
         uses: actions/attest-build-provenance@v4
         with:
-          subject-path: public/termpilot-*
+          subject-path: public/patchbay-*
 
       - name: Publish legacy site manifest (≤0.8.0 clients)
         env:
@@ -661,14 +661,14 @@ jobs:
           # (releases/latest/download/update-manifest.json) — behavior is
           # unchanged (notify-and-open), the trust chain is upgraded. This
           # unsigned site JSON stays as a convenience pointer for
-          # 0.8.0-and-older clients, which read termpilot.jrtx.site and
+          # 0.8.0-and-older clients, which read patchbay.jrtx.site and
           # cannot verify signatures. Removal is a separate step once
           # signed releases are the norm, not part of shipping the chain.
           NOTES=$(head -c 400 RELEASE-NOTES.md | tr '\n' ' ')
           cat > site/update-manifest.json <<EOF
           {
             "version": "$VERSION",
-            "url": "https://github.com/turlamai/termpilot/releases/tag/v$VERSION",
+            "url": "https://github.com/turlamai/patchbay/releases/tag/v$VERSION",
             "notes": "$NOTES"
           }
           EOF

@@ -1,10 +1,10 @@
-# TermPilot architecture
+# Patchbay architecture
 
 Status: accepted, 2026-11-04 · Supersedes: none
 
 ## Context
 
-TermPilot is a Termius-class SSH client for the family: cross-platform
+Patchbay is a Termius-class SSH client for the family: cross-platform
 desktop, AI-era native, commercial standard. Two framework lines exist:
 Rivet (first-party native UI per platform) and Glaze (Racket engine +
 shared web UI in system WebViews).
@@ -84,7 +84,7 @@ drafts and explanations; nothing executes without the user.
 ### D7 — Local by design
 
 Hosts, groups, tags, snippets live in SQLite in the app data directory
-(macOS `~/Library/Application Support/termpilot`, Windows `%APPDATA%`,
+(macOS `~/Library/Application Support/patchbay`, Windows `%APPDATA%`,
 Linux `~/.config`), exportable. There is no hosted sync service, no
 account, no telemetry.
 
