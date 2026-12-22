@@ -17,6 +17,10 @@
 ;;   summarize [file|-]    handover digest of terminal output (file
 ;;                         or stdin) through the governed AI path
 ;;                         (redacted; honest error without a key)
+;;   xmodem-send <device> <file>
+;;                         XMODEM transfer to a board bootloader; opens
+;;                         the serial device for the transfer only
+;;                         (--baud N, --checksum for an old receiver)
 ;;
 ;; The MCP server (mcp.rkt) reuses the same store so coding agents get
 ;; the same truths through either surface.
@@ -33,7 +37,9 @@
          "session.rkt"
          "ai/ai.rkt"
          "evidence.rkt"
-         "runproc.rkt")
+         "runproc.rkt"
+         "xmodem.rkt"
+         "xmodem-serial.rkt")
 
 (define (host-by-ref reference)
   ;; by label, or user@host style quick match
@@ -143,6 +149,31 @@
   (define r (summarize-session text))
   (if json? (write-json r) (displayln (hash-ref r 'text))))
 
+;; XMODEM to a board bootloader. Protocol failures carry a symbol code
+;; (receiver-silent / receiver-cancelled / too-many-retries) so an agent
+;; can tell "board never answered" from "board refused the file".
+(define (cmd-xmodem device file baud crc? json?)
+  (define r
+    (with-handlers ([exn:fail:xmodem?
+                     (lambda (e)
+                       (eprintf "xmodem: ~a (~a)\n" (exn-message e) (exn:fail:xmodem-code e))
+                       (exit 2))])
+      (xmodem-send-file! #:device device #:path file #:baud baud #:crc? crc?)))
+  (if json?
+      (write-json r)
+      (displayln (format "sent ~a bytes in ~a blocks (~a) to ~a"
+                         (hash-ref r 'bytes) (hash-ref r 'blocks)
+                         (hash-ref r 'mode) device)))
+  0)
+
+(define (numeric-flag argv name)
+  (let loop ([xs argv])
+    (cond
+      [(null? xs) #f]
+      [(and (string=? (car xs) name) (pair? (cdr xs)) (string->number (cadr xs)))
+       (string->number (cadr xs))]
+      [else (loop (cdr xs))])))
+
 (module+ main
   (void (store-init!))
   (define json? (member "--json" (vector->list (current-command-line-arguments))))
@@ -165,7 +196,8 @@
       (cond
         [(null? xs) (reverse acc)]
         [skip? (loop (cdr xs) #f acc)]
-        [(string=? (car xs) "--timeout") (loop (cdr xs) #t acc)]
+        [(or (string=? (car xs) "--timeout") (string=? (car xs) "--baud"))
+         (loop (cdr xs) #t acc)]
         [(string-prefix? (car xs) "--") (loop (cdr xs) #f acc)]
         [else (loop (cdr xs) #f (cons (car xs) acc))])))
   ;; Exit codes that never lie: any subcommand failure prints the
@@ -191,8 +223,13 @@
          (cmd-summarize path (and json? #t))]
         [(list "run" reference command-parts ...)
          (cmd-run reference (string-join command-parts " ") timeout-arg)]
+        [(list "xmodem-send" device file)
+         (cmd-xmodem device file
+                     (or (numeric-flag argv "--baud") 115200)
+                     (not (member "--checksum" argv))
+                     (and json? #t))]
         [(list)
-         (displayln "usage: patchbay hosts|snippets|transports|logs|evidence <logfile>|summarize [file|-]|run <host> <command...> [--timeout N] [--json]")
+         (displayln "usage: patchbay hosts|snippets|transports|logs|evidence <logfile>|summarize [file|-]|run <host> <command...> [--timeout N]|xmodem-send <device> <file> [--baud N] [--checksum] [--json]")
          1]
         [_ (displayln "unknown subcommand") 1])))
   (exit (if (exact-integer? result) result 0)))

@@ -41,6 +41,13 @@ Record the SHA of each document you worked against:
   the Windows leg.
 - `backend/ssh.rkt` is the transport seam: session establishment lives
   here so the sidecar can be replaced by an in-process stack later.
+- `backend/triggers.rkt`, `backend/share.rkt`, `backend/xmodem*.rkt`
+  own the session extras (#37): string triggers hook the session
+  output (`session-output-hook`), the TCP bridge subscribes client
+  ports like the UI stream does, and XMODEM is a pure protocol module
+  with a serial wrapper shared by CLI, MCP and the route. The bridge
+  and trigger threads live under `session-custodian`, never the
+  request's.
 - `backend/ai/` owns BYOK settings, redaction and LLM calls. API keys
   are held by the backend (0600 settings file) and never enter the
   webview; the UI sees the `__SAVED__` sentinel.

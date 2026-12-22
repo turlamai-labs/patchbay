@@ -11,6 +11,10 @@
 ;;   session_summary  -> handover digest of terminal output through
 ;;                       the governed AI path (redacted; errors
 ;;                       honestly when no API key is configured)
+;;   xmodem_send      -> XMODEM file transfer to a board bootloader over
+;;                       a serial device (opens the device for the
+;;                       transfer only; reports mode/blocks/bytes or a
+;;                       reason code)
 ;; Protocol: newline-delimited JSON-RPC 2.0 (MCP stdio transport);
 ;; lifecycle and JSON-RPC framing handled by mcp-stdio.
 
@@ -25,7 +29,9 @@
          "session.rkt"
          "ai/ai.rkt"
          "evidence.rkt"
-         "runproc.rkt")
+         "runproc.rkt"
+         "xmodem.rkt"
+         "xmodem-serial.rkt")
 
 
 (define server-info
@@ -73,7 +79,22 @@
                    'properties
                    (hasheq 'text (hasheq 'type "string"
                                          'description "the terminal output excerpt"))
-                   'required '("text")))))
+                   'required '("text")))
+   (hasheq 'name "xmodem_send"
+           'description
+           "Send a file with XMODEM to a board bootloader over a serial device (the device is opened for the transfer only; it must not be open in a live Patchbay session). CRC by default; set crc=false for an old checksum-only receiver. Reports mode, blocks and bytes, or a reason: receiver-silent, receiver-cancelled, too-many-retries."
+           'inputSchema
+           (hasheq 'type "object"
+                   'properties
+                   (hasheq 'device (hasheq 'type "string"
+                                           'description "serial device path, e.g. COM3 or /dev/ttyUSB0")
+                           'file (hasheq 'type "string"
+                                         'description "absolute path of the file to send")
+                           'baud (hasheq 'type "integer"
+                                         'description "line rate (default 115200)")
+                           'crc (hasheq 'type "boolean"
+                                        'description "CRC mode (default true)"))
+                   'required '("device" "file")))))
 
 (define (text-result text)
   (hasheq 'content (list (hasheq 'type "text" 'text text))))
@@ -135,6 +156,25 @@
                   timeout out err)
           (format "exit: ~a\nstdout:\n~a\nstderr:\n~a"
                   code out err)))]
+    [("xmodem_send")
+     (define device (hash-ref params 'device ""))
+     (define file (hash-ref params 'file ""))
+     (define baud (hash-ref params 'baud 115200))
+     (unless (and (exact-integer? baud) (>= baud 50) (<= baud 4000000))
+       (error 'xmodem_send "baud must be an integer, 50..4000000"))
+     (define r
+       (with-handlers ([exn:fail:xmodem?
+                        (lambda (e)
+                          (hasheq 'error (exn-message e)
+                                  'reason (symbol->string (exn:fail:xmodem-code e))))])
+         (xmodem-send-file! #:device device #:path file #:baud baud
+                            #:crc? (hash-ref params 'crc #t))))
+     (text-result
+      (if (hash-ref r 'error #f)
+          (format "failed: ~a (reason: ~a)" (hash-ref r 'error) (hash-ref r 'reason))
+          (format "sent ~a bytes in ~a blocks (~a) to ~a"
+                  (hash-ref r 'bytes) (hash-ref r 'blocks)
+                  (hash-ref r 'mode) device)))]
     [("list_logs")
      (define logs (list-log-files))
      (text-result

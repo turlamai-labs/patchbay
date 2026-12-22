@@ -33,6 +33,6 @@
    (check-equal? (map (lambda (r) (hash-ref r 'id)) replies) '(1 2 3 4))
    (check-equal? (hash-ref (hash-ref (car replies) 'error) 'code) -32000)
    (check-equal? (hash-ref (hash-ref (cadr replies) 'result) 'protocolVersion) "2024-11-05")
-   (check-equal? (length (hash-ref (hash-ref (caddr replies) 'result) 'tools)) 6)
+   (check-equal? (length (hash-ref (hash-ref (caddr replies) 'result) 'tools)) 7)
    (check-equal? (hash-ref (car (hash-ref (hash-ref (cadddr replies) 'result) 'content)) 'text) "no hosts saved"))
  (lambda () (delete-directory/files dir)))

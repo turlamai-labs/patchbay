@@ -36,6 +36,10 @@
          "probes.rkt"
          "serialdev.rkt"
          "session.rkt"
+         "share.rkt"
+         "triggers.rkt"
+         "xmodem-serial.rkt"
+         "xmodem.rkt"
          "ssh-config.rkt"
          "tools.rkt"
          "transfer.rkt"
@@ -125,6 +129,9 @@
 ;; which would kill the session's script child and pipes. Spawn every
 ;; session (and its pump thread) under this app-owned custodian instead.
 (define session-custodian (make-custodian))
+
+;; String triggers observe every session's output (#37).
+(triggers-install! sessions)
 
 ;; ---- helpers ---------------------------------------------------------------
 
@@ -413,6 +420,69 @@
        [else (error 'serial/signal "unknown signal ~a" signal)]))
    (define result (serial-signal! sessions id action))
    (hasheq 'result (if (symbol? result) (symbol->string result) result))]
+
+  ;; String triggers (#37): watch a session's output for a plain string
+  ;; and send a string / play a sound / open a URL. One-shot by default
+  ;; ("wait for the prompt, then send the command").
+  [(POST "api/trigger/add" #:returns GValue)
+   (trigger-add [session string?] [pattern string?] [action string? "send"]
+                [payload string? ""] [once boolean? #t])
+   (define act
+     (case (string-downcase action)
+       [("send") 'send]
+       [("sound") 'sound]
+       [("open-url") 'open-url]
+       [else (error 'trigger/add "unknown action ~a" action)]))
+   (define t (add-trigger! session pattern act payload #:once? once))
+   (trigger->hash t)]
+  [(POST "api/trigger/list" #:returns GValue)
+   (trigger-list [session string? ""])
+   (hasheq 'triggers (list-triggers (and (not (string=? session "")) session)))]
+  [(POST "api/trigger/remove" #:returns GValue)
+   (trigger-remove [id string?])
+   (hasheq 'ok (and (remove-trigger! id) #t))]
+
+  ;; XMODEM send (#37): the device is opened for the transfer only; a
+  ;; device still held by a live session is refused with a clear reason.
+  [(POST "api/transfer/xmodem" #:returns GValue)
+   (transfer-xmodem [device string?] [path string?] [baud integer? 115200]
+                    [crc boolean? #t])
+   (define held
+     (findf (lambda (s)
+              (and (eq? (session-kind s) 'serial)
+                   (string=? (format "~a" (car (session-command s))) device)))
+            (hash-values (manager-sessions sessions))))
+   (when held
+     (error 'transfer/xmodem "device ~a is held by session ~a; close it first"
+            device (session-id held)))
+   (xmodem-send-file! #:device device #:path path #:baud baud #:crc? crc)]
+
+  ;; Share a session on a local TCP port (#37): other tools and agents
+  ;; read the stream (scrollback replay first) and type into the
+  ;; session. Bridges live under the app custodian, not the request's.
+  [(POST "api/share/start" #:returns GValue)
+   (share-start [id string?] [port integer? 0])
+   (define s (get-session sessions id))
+   (unless s (error 'share/start "unknown session ~a" id))
+   (when (session-closed? s) (error 'share/start "session ~a is closed" id))
+   (define b
+     (parameterize ([current-custodian session-custodian])
+       (make-tcp-bridge
+        (lambda (bs) (write-session! sessions id bs))
+        (lambda (out) (subscribe-port! sessions id out))
+        (lambda (out) (unsubscribe-port! sessions id out))
+        #:port port)))
+   (hasheq 'id (bridge-id b) 'session id
+           'host (bridge-host b) 'port (bridge-port b))]
+  [(POST "api/share/list" #:returns GValue)
+   (share-list)
+   (hasheq 'shares (list-bridges))]
+  [(POST "api/share/stop" #:returns GValue)
+   (share-stop [id string?])
+   (define b (get-bridge id))
+   (unless b (error 'share/stop "unknown share ~a" id))
+   (bridge-stop! b)
+   (hasheq 'ok #t)]
 
   ;; external debug tools: preview the exact argv, then launch as a
   ;; session (stream/input/close all reuse the session routes)
