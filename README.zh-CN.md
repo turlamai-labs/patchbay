@@ -67,9 +67,12 @@ racket backend/cli.rkt run web-1 "systemctl is-active nginx"   # 一次性命令
 racket backend/cli.rkt logs                              # 会话日志文件（应用内按会话开启）
 racket backend/cli.rkt evidence web-1-0000000001.log     # 有界尾部 + sha1——可引用的失败证据
 echo "<输出>" | racket backend/cli.rkt summarize -       # 交接摘要（需 BYOK key）
+racket backend/cli.rkt xmodem-send COM3 build/fw.bin       # XMODEM 发送到板子 bootloader（--baud N，--checksum）
 racket backend/mcp.rkt                                   # MCP：list_hosts、run_command、list_snippets、
-                                                 #     list_logs、failure_evidence、session_summary
+                                                 #     list_logs、failure_evidence、session_summary、xmodem_send
 ```
+
+另有两项引擎能力目前只通过应用本地 API（`api/trigger/*`、`api/share/*`）开放，界面尚未接入：**字符串触发**（监视会话输出，出现某段文字后发送命令、播放提示音或打开 URL）和**把会话共享到本地 TCP 端口**（脚本或另一个 agent 读取输出流并向会话输入）。
 
 evidence 与 summarize 是 agent 的反馈闭环：`run` 失败后，`evidence` 给出有界、带指纹的转储供 agent 引用；`summarize` 把长会话压缩成交接文本。两者都基于应用可选开启后落盘的会话日志工作。
 

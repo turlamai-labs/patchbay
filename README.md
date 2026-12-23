@@ -115,9 +115,16 @@ racket backend/cli.rkt run web-1 "systemctl is-active nginx"   # one-shot over s
 racket backend/cli.rkt logs                              # session-log files (opt-in logging)
 racket backend/cli.rkt evidence web-1-0000000001.log     # bounded tail + sha1 — the citable failure dump
 echo "<output>" | racket backend/cli.rkt summarize -     # handover digest (BYOK key required)
+racket backend/cli.rkt xmodem-send COM3 build/fw.bin       # XMODEM to a board bootloader (--baud N, --checksum)
 racket backend/mcp.rkt                                   # MCP: list_hosts, run_command, list_snippets,
-                                                 #      list_logs, failure_evidence, session_summary
+                                                 #      list_logs, failure_evidence, session_summary, xmodem_send
 ```
+
+Two more engine features are reachable through the app's local API
+(`api/trigger/*`, `api/share/*`) and not yet from the UI: **string
+triggers** (watch a session for a string, then send a command, play a
+sound or open a URL) and **sharing a session to a local TCP port** (a
+script or another agent reads the stream and types into the session).
 
 Evidence and summaries are the agent feedback loop: after a failed
 `run`, `evidence` yields a bounded, fingerprinted dump an agent can

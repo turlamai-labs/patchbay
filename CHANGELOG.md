@@ -6,6 +6,30 @@ All notable changes to Patchbay are documented here. Format follows
 
 ## [Unreleased]
 
+### Added
+
+- **String triggers, XMODEM send and session sharing** (issue #37), the
+  three terminal features the legacy toolkits had and Patchbay did not.
+  - *String triggers*: watch a session's output for a plain string and
+    send a string, play a sound or open a URL; one-shot by default, so
+    "wait for the bootloader prompt, then send the command" is one call
+    (`api/trigger/add|list|remove`; the pattern is matched across read
+    boundaries). The UI does not expose them yet.
+  - *XMODEM send*: `patchbay xmodem-send <device> <file> [--baud N]
+    [--checksum]`, the MCP tool `xmodem_send` and
+    `api/transfer/xmodem`. CRC by default, checksum for old receivers;
+    the device is opened for the transfer only and a device still held
+    by a live session is refused with that reason. Failures name the
+    reason (`receiver-silent`, `receiver-cancelled`,
+    `too-many-retries`).
+  - *Share a session to a local TCP port*: `api/share/start|list|stop`
+    exposes an open session on `127.0.0.1:<port>`; a client gets the
+    scrollback replay first, then the live output, and whatever it types
+    goes into the session. Stopping the share detaches every client.
+  - Engine tests: `backend/tests/triggers-test.rkt`,
+    `share-test.rkt`, `xmodem-test.rkt` (CRC check value, frame layout,
+    NAK retry, EOT repeat, error codes, two TCP clients, replay).
+
 ### Changed
 
 - **Renamed from TermPilot to Patchbay.** The product, the application

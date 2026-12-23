@@ -79,13 +79,16 @@ jobs:
       # closest thing to a wire without hardware); it self-skips on
       # Windows. updater-test degrades to skip notes where OpenSSL 3 is
       # absent (e.g. macOS LibreSSL).
-      - name: Backend tests (unit + updater + pty + serial smoke)
+      - name: Backend tests (unit + updater + pty + serial + trigger/share/xmodem)
         run: |
           set -o pipefail
           racket backend/tests/unit-test.rkt
           racket backend/tests/updater-test.rkt
           racket backend/tests/pty-smoke.rkt
           racket backend/tests/serial-smoke.rkt
+          racket backend/tests/triggers-test.rkt
+          racket backend/tests/share-test.rkt
+          racket backend/tests/xmodem-test.rkt
         env:
           PATCHBAY_DATA_DIR: /tmp/patchbay-test-data
 
