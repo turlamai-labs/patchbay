@@ -38,8 +38,10 @@
 (test-case "manifest url joins the moving latest release location"
   ;; "" counts as unset (putenv cannot delete entries portably)
   (putenv "PATCHBAY_UPDATE_MANIFEST" "")
+  ;; The production feed is the download edge; GitHub is the fallback.
   (check-equal? (manifest-url)
-                "https://github.com/turlamai/patchbay/releases/latest/download")
+                "https://dl.jrtx.site/turlamai/patchbay/releases/latest/download")
+  (check-equal? github-release-base "https://github.com/turlamai/patchbay/releases")
   (putenv "PATCHBAY_UPDATE_MANIFEST" "http://127.0.0.1:9/feed/")
   (check-equal? (manifest-url) "http://127.0.0.1:9/feed")
   (putenv "PATCHBAY_UPDATE_MANIFEST" ""))
