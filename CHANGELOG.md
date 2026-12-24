@@ -32,6 +32,7 @@ All notable changes to Patchbay are documented here. Format follows
 
 ### Changed
 
+- Intel macOS is dropped: macOS is Apple silicon only, so releases no longer build or ship the `macos-x64` DMG and ZIP, and the update manifest lists the arm64 package alone.
 - **Renamed from TermPilot to Patchbay.** The product, the application
   identifiers (`site.jrtx.patchbay`), the Flatpak app id, the release
   assets, the workflows, the docs and the project site

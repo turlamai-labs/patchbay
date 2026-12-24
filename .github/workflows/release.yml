@@ -232,8 +232,6 @@ jobs:
         include:
           - arch: arm64
             runner: macos-latest
-          - arch: x64
-            runner: macos-15-intel
     env:
       # Production signing lights up as soon as the account-level secrets
       # exist (Developer ID p12 + App Store Connect API key). Credential
@@ -269,7 +267,7 @@ jobs:
 
       - uses: Bogdanp/setup-racket@v1.15
         with:
-          architecture: ${{ matrix.arch == 'arm64' && 'arm64' || 'x64' }}
+          architecture: arm64
           version: stable
           distribution: full
 
@@ -563,13 +561,12 @@ jobs:
             linux-x64.tar.gz linux-x64.deb linux-x64.rpm linux-x64.AppImage linux-x64.flatpak \
             linux-arm64.tar.gz linux-arm64.deb linux-arm64.rpm linux-arm64.AppImage linux-arm64.flatpak \
             macos-arm64.dmg macos-arm64.zip \
-            macos-x64.dmg macos-x64.zip \
             windows-x64.msi windows-x64.zip; do
             name="patchbay-$VERSION-$suffix"
             test -s "artifacts/$name" || { echo "::error::Missing or empty $name"; exit 1; }
             cp "artifacts/$name" public/
           done
-          expected=16
+          expected=14
           found="$(find public -maxdepth 1 -type f | wc -l)"
           test "$found" -eq "$expected" || { echo "::error::public/ holds $found files, expected $expected"; exit 1; }
           (cd public && sha256sum patchbay-* | LC_ALL=C sort -k2 > SHA256SUMS && sha256sum --check SHA256SUMS)
@@ -635,8 +632,6 @@ jobs:
             public/patchbay-"$VERSION"-linux-arm64.flatpak \
             public/patchbay-"$VERSION"-macos-arm64.dmg \
             public/patchbay-"$VERSION"-macos-arm64.zip \
-            public/patchbay-"$VERSION"-macos-x64.dmg \
-            public/patchbay-"$VERSION"-macos-x64.zip \
             public/patchbay-"$VERSION"-windows-x64.msi \
             public/patchbay-"$VERSION"-windows-x64.zip \
             public/SHA256SUMS \

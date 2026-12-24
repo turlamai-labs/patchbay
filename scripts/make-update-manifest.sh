@@ -10,7 +10,7 @@
 #
 #   <tag>       release tag, e.g. v0.9.0 (must match package.json)
 #   <dist-dir>  directory containing the release artifacts:
-#                 patchbay-<ver>-macos-arm64.zip  patchbay-<ver>-macos-x64.zip
+#                 patchbay-<ver>-macos-arm64.zip
 #                 patchbay-<ver>-windows-x64.zip
 #                 patchbay-<ver>-linux-x64.tar.gz  patchbay-<ver>-linux-arm64.tar.gz
 #   <key-path>  Ed25519 private key PEM or DER
@@ -34,7 +34,6 @@ PKG_VERSION="$(node -p "require('$ROOT/package.json').version")"
   echo "error: tag $TAG does not match package.json '$PKG_VERSION'" >&2; exit 1; }
 
 for artifact in "$DIST/patchbay-$VERSION-macos-arm64.zip" \
-                "$DIST/patchbay-$VERSION-macos-x64.zip" \
                 "$DIST/patchbay-$VERSION-windows-x64.zip" \
                 "$DIST/patchbay-$VERSION-linux-x64.tar.gz" \
                 "$DIST/patchbay-$VERSION-linux-arm64.tar.gz"; do
@@ -140,8 +139,6 @@ cat > "$SCRIPT" <<'RKT'
                    100
                    (list (artifact 'macos 'arm64
                                    (format "patchbay-~a-macos-arm64.zip" version) 'zip)
-                         (artifact 'macos 'x64
-                                   (format "patchbay-~a-macos-x64.zip" version) 'zip)
                          (artifact 'windows 'x64
                                    (format "patchbay-~a-windows-x64.zip" version) 'zip)
                          (artifact 'linux 'x64
