@@ -43,7 +43,7 @@ done
 [[ -f "$KEY" ]] || {
   echo "error: missing signing key $KEY (see scripts/update-keys.sh)" >&2; exit 1; }
 
-BASE_URL="${RELEASE_ASSET_BASE_URL:-https://github.com/turlamai/patchbay/releases/download/$TAG}"
+BASE_URL="${RELEASE_ASSET_BASE_URL:-https://github.com/turlamai-labs/patchbay/releases/download/$TAG}"
 KEY_ID="patchbay-2026-11"
 
 SCRIPT="$(mktemp "${TMPDIR:-/tmp}/patchbay-manifest-XXXXXX.rkt")"

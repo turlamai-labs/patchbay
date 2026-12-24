@@ -4,7 +4,7 @@
 
 AI 原生的 SSH 客户端，覆盖 macOS、Windows 与 Linux。
 
-[![CI](https://github.com/turlamai/patchbay/actions/workflows/ci.yml/badge.svg)](https://github.com/turlamai/patchbay/actions/workflows/ci.yml) [![Release](https://img.shields.io/github/v/release/turlamai/patchbay)](https://github.com/turlamai/patchbay/releases) [![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue)](LICENSE)
+[![CI](https://github.com/turlamai-labs/patchbay/actions/workflows/ci.yml/badge.svg)](https://github.com/turlamai-labs/patchbay/actions/workflows/ci.yml) [![Release](https://img.shields.io/github/v/release/turlamai-labs/patchbay)](https://github.com/turlamai-labs/patchbay/releases) [![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue)](LICENSE)
 
 > 📖 **产品主页**：[patchbay.jrtx.site](https://patchbay.jrtx.site)
 
@@ -22,7 +22,7 @@ Patchbay 处于早期开发阶段（v0.8.0 开发预览）。架构已经验证�
 
 ## 安装
 
-从 [GitHub Releases](https://github.com/turlamai/patchbay/releases/latest) 下载——每个平台一个安装器加一个便携包，全部由 GitHub CI 从源码构建：
+从 [GitHub Releases](https://github.com/turlamai-labs/patchbay/releases/latest) 下载——每个平台一个安装器加一个便携包，全部由 GitHub CI 从源码构建：
 
 | 平台 | 安装器 | 便携包 |
 |---|---|---|
@@ -95,5 +95,5 @@ raco glaze schema check
 从源码运行 `racket backend/mcp.rkt` 前安装固定版本的公共传输库。调用工具前需完成 initialize 和 `notifications/initialized` 握手。工具结果使用标准 `result.content` 结构。
 
 ```sh
-raco pkg install --auto --no-docs --name mcp-stdio 'https://github.com/turlamai/mcp-stdio.git#daa11419a56ca9f8a49c6b1673306c0fe9301fdd'
+raco pkg install --auto --no-docs --name mcp-stdio 'https://github.com/turlamai-labs/mcp-stdio.git#daa11419a56ca9f8a49c6b1673306c0fe9301fdd'
 ```

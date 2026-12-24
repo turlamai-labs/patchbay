@@ -4,7 +4,7 @@
 
 A local-first terminal and embedded-device workbench for macOS, Windows and Linux.
 
-[![CI](https://github.com/turlamai/patchbay/actions/workflows/ci.yml/badge.svg)](https://github.com/turlamai/patchbay/actions/workflows/ci.yml) [![Release](https://img.shields.io/github/v/release/turlamai/patchbay)](https://github.com/turlamai/patchbay/releases) [![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue)](LICENSE)
+[![CI](https://github.com/turlamai-labs/patchbay/actions/workflows/ci.yml/badge.svg)](https://github.com/turlamai-labs/patchbay/actions/workflows/ci.yml) [![Release](https://img.shields.io/github/v/release/turlamai-labs/patchbay)](https://github.com/turlamai-labs/patchbay/releases) [![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue)](LICENSE)
 
 > 📖 **Product homepage**: [patchbay.jrtx.site](https://patchbay.jrtx.site)
 
@@ -32,7 +32,7 @@ agent surface below. See Releases for the latest published version.
 ## Install
 
 Download from
-[GitHub Releases](https://github.com/turlamai/patchbay/releases/latest) —
+[GitHub Releases](https://github.com/turlamai-labs/patchbay/releases/latest) —
 an installer and a portable archive per platform, built from source by
 GitHub CI:
 
@@ -150,5 +150,5 @@ raco glaze schema check
 Install the pinned transport before running `racket backend/mcp.rkt` from source. Send a complete initialize request and `notifications/initialized` before tool calls. Tool results now use the standard `result.content` shape.
 
 ```sh
-raco pkg install --auto --no-docs --name mcp-stdio 'https://github.com/turlamai/mcp-stdio.git#daa11419a56ca9f8a49c6b1673306c0fe9301fdd'
+raco pkg install --auto --no-docs --name mcp-stdio 'https://github.com/turlamai-labs/mcp-stdio.git#daa11419a56ca9f8a49c6b1673306c0fe9301fdd'
 ```

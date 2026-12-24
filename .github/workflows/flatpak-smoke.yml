@@ -32,9 +32,9 @@ jobs:
           set -euo pipefail
           # The newest non-draft release's payload; the smoke test
           # validates the pipeline, not a specific version.
-          VERSION="$(gh release list -R turlamai/patchbay --limit 5 --json tagName,isDraft --jq '.[] | select(.isDraft|not) | .tagName' | head -1 | sed 's/^v//')"
+          VERSION="$(gh release list -R turlamai-labs/patchbay --limit 5 --json tagName,isDraft --jq '.[] | select(.isDraft|not) | .tagName' | head -1 | sed 's/^v//')"
           echo "Smoke payload version: ${VERSION}"
-          gh release download "v${VERSION}" -R turlamai/patchbay \
+          gh release download "v${VERSION}" -R turlamai-labs/patchbay \
             -p "patchbay-${VERSION}-linux-x64.tar.gz" -D . --clobber
         env:
           GH_TOKEN: ${{ github.token }}

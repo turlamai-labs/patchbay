@@ -32,7 +32,7 @@ In scope:
   entries are listed with the hash intact, removal matches whole
   entries and never corrupts the file).
 - The update check: the Ed25519-signed manifest fetched from
-  `https://github.com/turlamai/patchbay/releases/latest/download/update-manifest.json`
+  `https://github.com/turlamai-labs/patchbay/releases/latest/download/update-manifest.json`
   and verified against the public key embedded in
   `backend/updater.rkt` (wrapper schema + key id via `glaze/update`,
   signature via the crypto package's libcrypto FFI). The check is
