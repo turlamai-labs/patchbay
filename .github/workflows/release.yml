@@ -99,7 +99,7 @@ jobs:
           distribution: full
 
       - name: Install glaze
-        run: raco pkg install --auto --no-docs --skip-installed git+https://github.com/turlamai/glaze.git#f23a4049621565b838e6183e83da9f7c526d1aba
+        run: raco pkg install --auto --no-docs --skip-installed git+https://github.com/turlamai-labs/glaze.git#f23a4049621565b838e6183e83da9f7c526d1aba
 
       # the updater verifies manifests through the crypto package (libcrypto
       # FFI bundled with the Racket distribution)
@@ -109,7 +109,7 @@ jobs:
       # Pinned to the verified main head — switchboard has no tagged
       # releases yet; flip to its first tag when one exists.
       - name: Install switchboard
-        run: raco pkg install --auto --no-docs --skip-installed git+https://github.com/turlamai/switchboard.git#v0.1
+        run: raco pkg install --auto --no-docs --skip-installed git+https://github.com/turlamai-labs/switchboard.git#v0.1
 
       # The installer toolchains glaze degrades across: dpkg-deb is stock
       # on ubuntu runners, rpmbuild comes from apt, appimagetool ships as
@@ -274,7 +274,7 @@ jobs:
           distribution: full
 
       - name: Install glaze
-        run: raco pkg install --auto --no-docs --skip-installed git+https://github.com/turlamai/glaze.git#f23a4049621565b838e6183e83da9f7c526d1aba
+        run: raco pkg install --auto --no-docs --skip-installed git+https://github.com/turlamai-labs/glaze.git#f23a4049621565b838e6183e83da9f7c526d1aba
 
       # the updater verifies manifests through the crypto package (libcrypto
       # FFI bundled with the Racket distribution)
@@ -284,7 +284,7 @@ jobs:
       # Pinned to the verified main head — switchboard has no tagged
       # releases yet; flip to its first tag when one exists.
       - name: Install switchboard
-        run: raco pkg install --auto --no-docs --skip-installed git+https://github.com/turlamai/switchboard.git#v0.1
+        run: raco pkg install --auto --no-docs --skip-installed git+https://github.com/turlamai-labs/switchboard.git#v0.1
 
       - name: App icon (icns from icon-1024.png)
         run: |
@@ -457,7 +457,7 @@ jobs:
           distribution: full
 
       - name: Install glaze
-        run: raco pkg install --auto --no-docs --skip-installed git+https://github.com/turlamai/glaze.git#f23a4049621565b838e6183e83da9f7c526d1aba
+        run: raco pkg install --auto --no-docs --skip-installed git+https://github.com/turlamai-labs/glaze.git#f23a4049621565b838e6183e83da9f7c526d1aba
 
       # the updater verifies manifests through the crypto package (libcrypto
       # FFI bundled with the Racket distribution)
@@ -467,7 +467,7 @@ jobs:
       # Pinned to the verified main head — switchboard has no tagged
       # releases yet; flip to its first tag when one exists.
       - name: Install switchboard
-        run: raco pkg install --auto --no-docs --skip-installed git+https://github.com/turlamai/switchboard.git#v0.1
+        run: raco pkg install --auto --no-docs --skip-installed git+https://github.com/turlamai-labs/switchboard.git#v0.1
 
       # WiX pinned to v5.0.2 like the taskly release pipeline: v7 gates
       # builds behind the OSMF EULA acceptance (WIX7015). glaze falls
@@ -541,7 +541,7 @@ jobs:
 
       - name: Install glaze and crypto
         run: |
-          raco pkg install --auto --no-docs --skip-installed git+https://github.com/turlamai/glaze.git#f23a4049621565b838e6183e83da9f7c526d1aba crypto
+          raco pkg install --auto --no-docs --skip-installed git+https://github.com/turlamai-labs/glaze.git#f23a4049621565b838e6183e83da9f7c526d1aba crypto
 
       - name: Download all artifacts
         uses: actions/download-artifact@v4
@@ -668,7 +668,7 @@ jobs:
           cat > site/update-manifest.json <<EOF
           {
             "version": "$VERSION",
-            "url": "https://github.com/turlamai/patchbay/releases/tag/v$VERSION",
+            "url": "https://github.com/turlamai-labs/patchbay/releases/tag/v$VERSION",
             "notes": "$NOTES"
           }
           EOF

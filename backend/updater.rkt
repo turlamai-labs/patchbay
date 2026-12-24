@@ -3,7 +3,7 @@
 ;; Online update check — the family pattern (hackdigest), notify-and-open
 ;; edition. The backend fetches and verifies the Ed25519-signed update
 ;; manifest published as a release asset
-;; (github.com/turlamai/patchbay/releases/latest/download/update-manifest.json),
+;; (github.com/turlamai-labs/patchbay/releases/latest/download/update-manifest.json),
 ;; and the frontend banner offers "open the release page". Nothing is ever
 ;; downloaded or installed: the upgrade mechanism stays the user's hands
 ;; on an installer — what changed here is the trust chain, from an
@@ -70,7 +70,7 @@
   "MCowBQYDK2VwAyEAfwTo59aw5sjY8rm5PUBj5LCVrRFUtoj3ntb4jz5KDY8=")
 
 (define release-page-base
-  "https://github.com/turlamai/patchbay/releases")
+  "https://github.com/turlamai-labs/patchbay/releases")
 
 ;; The release pipeline pins artifact URLs to the concrete tag; the
 ;; manifest itself lives at the moving "latest" location.
@@ -83,8 +83,8 @@
 ;; China. The edge is tried first and GitHub remains the fallback; nothing
 ;; about trust changes, because the manifest signature is verified whichever
 ;; host delivered the bytes.
-(define edge-release-base "https://dl.jrtx.site/turlamai/patchbay/releases")
-(define github-release-base "https://github.com/turlamai/patchbay/releases")
+(define edge-release-base "https://dl.jrtx.site/turlamai-labs/patchbay/releases")
+(define github-release-base "https://github.com/turlamai-labs/patchbay/releases")
 
 (define (manifest-override)
   (define override (getenv "PATCHBAY_UPDATE_MANIFEST"))

@@ -50,7 +50,7 @@ jobs:
       # head this slice was built against (v0.19.0 ⊇ 1fd99a53; the family
       # pin, same as hackdigest).
       - name: Install glaze
-        run: raco pkg install --auto --no-docs --skip-installed git+https://github.com/turlamai/glaze.git#f23a4049621565b838e6183e83da9f7c526d1aba
+        run: raco pkg install --auto --no-docs --skip-installed git+https://github.com/turlamai-labs/glaze.git#f23a4049621565b838e6183e83da9f7c526d1aba
 
       # the updater verifies manifests through the crypto package (libcrypto
       # FFI bundled with the Racket distribution)
@@ -60,10 +60,10 @@ jobs:
       # Pinned to the verified main head — switchboard has no tagged
       # releases yet; flip to its first tag when one exists.
       - name: Install switchboard
-        run: raco pkg install --auto --no-docs --skip-installed git+https://github.com/turlamai/switchboard.git#v0.1
+        run: raco pkg install --auto --no-docs --skip-installed git+https://github.com/turlamai-labs/switchboard.git#v0.1
 
       - name: Install shared MCP transport
-        run: raco pkg install --auto --no-docs --name mcp-stdio 'https://github.com/turlamai/mcp-stdio.git#daa11419a56ca9f8a49c6b1673306c0fe9301fdd'
+        run: raco pkg install --auto --no-docs --name mcp-stdio 'https://github.com/turlamai-labs/mcp-stdio.git#daa11419a56ca9f8a49c6b1673306c0fe9301fdd'
 
       - name: MCP protocol smoke (read-only, isolated data)
         run: raco test backend/tests/mcp-transport-test.rkt
@@ -108,7 +108,7 @@ jobs:
           distribution: full
 
       - name: Install glaze
-        run: raco pkg install --auto --no-docs --skip-installed git+https://github.com/turlamai/glaze.git#f23a4049621565b838e6183e83da9f7c526d1aba
+        run: raco pkg install --auto --no-docs --skip-installed git+https://github.com/turlamai-labs/glaze.git#f23a4049621565b838e6183e83da9f7c526d1aba
 
       # backend/main.rkt pulls in updater.rkt → crypto (libcrypto FFI)
       - name: Install crypto
@@ -117,10 +117,10 @@ jobs:
       # Pinned to the verified main head — switchboard has no tagged
       # releases yet; flip to its first tag when one exists.
       - name: Install switchboard
-        run: raco pkg install --auto --no-docs --skip-installed git+https://github.com/turlamai/switchboard.git#v0.1
+        run: raco pkg install --auto --no-docs --skip-installed git+https://github.com/turlamai-labs/switchboard.git#v0.1
 
       - name: Install shared MCP transport
-        run: raco pkg install --auto --no-docs --name mcp-stdio 'https://github.com/turlamai/mcp-stdio.git#daa11419a56ca9f8a49c6b1673306c0fe9301fdd'
+        run: raco pkg install --auto --no-docs --name mcp-stdio 'https://github.com/turlamai-labs/mcp-stdio.git#daa11419a56ca9f8a49c6b1673306c0fe9301fdd'
 
       - name: MCP protocol smoke (read-only, isolated data)
         run: raco test backend/tests/mcp-transport-test.rkt
@@ -156,7 +156,7 @@ jobs:
           distribution: full
 
       - name: Install glaze
-        run: raco pkg install --auto --no-docs --skip-installed git+https://github.com/turlamai/glaze.git#f23a4049621565b838e6183e83da9f7c526d1aba
+        run: raco pkg install --auto --no-docs --skip-installed git+https://github.com/turlamai-labs/glaze.git#f23a4049621565b838e6183e83da9f7c526d1aba
 
       # the packaged app pulls in updater.rkt → crypto (libcrypto FFI)
       - name: Install crypto
@@ -165,7 +165,7 @@ jobs:
       # Pinned to the verified main head — switchboard has no tagged
       # releases yet; flip to its first tag when one exists.
       - name: Install switchboard
-        run: raco pkg install --auto --no-docs --skip-installed git+https://github.com/turlamai/switchboard.git#v0.1
+        run: raco pkg install --auto --no-docs --skip-installed git+https://github.com/turlamai-labs/switchboard.git#v0.1
 
       - name: Package (Linux)
         run: |
