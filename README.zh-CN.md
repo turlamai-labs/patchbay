@@ -26,7 +26,7 @@ Patchbay 处于早期开发阶段（v0.8.0 开发预览）。架构已经验证�
 
 | 平台 | 安装器 | 便携包 |
 |---|---|---|
-| macOS（Apple Silicon + Intel） | `patchbay-<version>-macos-<arch>.dmg` | `patchbay-<version>-macos-<arch>.zip` |
+| macOS（Apple 芯片） | `patchbay-<version>-macos-arm64.dmg` | `patchbay-<version>-macos-arm64.zip` |
 | Windows 10/11（x64） | `patchbay-<version>-windows-x64.msi` | `patchbay-<version>-windows-x64.zip` |
 | Linux x64 | `patchbay-<version>-linux-x64.deb` · `.rpm` · `.AppImage` · `.flatpak` | `patchbay-<version>-linux-x64.tar.gz` |
 | Linux arm64 | `patchbay-<version>-linux-arm64.deb` · `.rpm` · `.AppImage` · `.flatpak` | `patchbay-<version>-linux-arm64.tar.gz` |
