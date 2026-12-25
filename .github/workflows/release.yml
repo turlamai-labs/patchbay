@@ -648,8 +648,6 @@ jobs:
             public/patchbay-"$VERSION"-linux-arm64.flatpak \
             public/patchbay-"$VERSION"-macos-arm64.dmg \
             public/patchbay-"$VERSION"-macos-arm64.zip \
-            public/patchbay-"$VERSION"-macos-x64.dmg \
-            public/patchbay-"$VERSION"-macos-x64.zip \
             public/patchbay-"$VERSION"-windows-x64.msi \
             public/patchbay-"$VERSION"-windows-x64.zip \
             public/SHA256SUMS \
