@@ -232,8 +232,6 @@ jobs:
         include:
           - arch: arm64
             runner: [self-hosted, macos-vmpal]
-          - arch: x64
-            runner: [self-hosted, macos-vmpal]
     env:
       # Production signing lights up as soon as the account-level secrets
       # exist (Developer ID p12 + App Store Connect API key). Credential
