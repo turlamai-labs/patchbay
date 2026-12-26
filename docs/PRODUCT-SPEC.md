@@ -1,4 +1,4 @@
-# TermPilot product spec
+# Patchbay product spec
 
 Status: draft v2, 2026-11-05 · Owner: this repository
 
@@ -9,11 +9,11 @@ ARCHITECTURE.md owns the technical decisions behind them.
 
 ## 1. Connection types (parity matrix)
 
-Termius ships six connection types. TermPilot ships the same six, each
+Termius ships six connection types. Patchbay ships the same six, each
 through the same session machinery (one pty or serial byte stream per
 session, one scrollback ring, one streaming channel):
 
-| Type | Termius | TermPilot | Engine note |
+| Type | Termius | Patchbay | Engine note |
 |---|---|---|---|
 | SSH | ✓ | ✓ shipped | sidecar OpenSSH; agent/ProxyJump/known_hosts free |
 | Local terminal | ✓ | ✓ shipped | `$SHELL` on a pty |
@@ -69,7 +69,7 @@ before send; BYOK only):
 
 ## 5. Sync, vault, teams
 
-Termius monetizes an encrypted cloud vault. TermPilot stays local by
+Termius monetizes an encrypted cloud vault. Patchbay stays local by
 design: no hosted sync service. Parity is met differently —
 
 - Local data lives in SQLite, export/import as versioned JSON — M1

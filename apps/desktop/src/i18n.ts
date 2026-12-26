@@ -5,7 +5,7 @@
 export type Lang = 'zh' | 'en';
 
 const zh: Record<string, string> = {
-  'app.name': 'TermPilot',
+  'app.name': 'Patchbay',
   'shortcuts.title': '键盘快捷键',
   'shortcuts.palette': '命令面板（AI 起草）',
   'shortcuts.ai': 'AI 面板开关',
@@ -87,7 +87,7 @@ const zh: Record<string, string> = {
   'terminal.record-start': '录制会话（.cast，asciinema）',
   'terminal.record-stop': '停止录制（.cast）',
   'app.welcome.body': '从主机视图连接设备与主机，或随时按 {K} 打开 AI 起草。',
-  'update.available': 'TermPilot {VERSION} 可用',
+  'update.available': 'Patchbay {VERSION} 可用',
   'update.current': ' — 当前 {VERSION}',
   'update.get': '获取',
   'update.dismiss': '忽略此版本',
@@ -283,7 +283,7 @@ const zh: Record<string, string> = {
 };
 
 const en: Record<string, string> = {
-  'app.name': 'TermPilot',
+  'app.name': 'Patchbay',
   'shortcuts.title': 'Keyboard shortcuts',
   'shortcuts.palette': 'Command palette (AI drafts)',
   'shortcuts.ai': 'Toggle AI panel',
@@ -366,7 +366,7 @@ const en: Record<string, string> = {
   'terminal.record-start': 'Record session (.cast, asciinema)',
   'terminal.record-stop': 'Stop recording (.cast)',
   'app.welcome.body': 'Connect devices and hosts from the Hosts view, or press {K} for an AI draft.',
-  'update.available': 'TermPilot {VERSION} available',
+  'update.available': 'Patchbay {VERSION} available',
   'update.current': ' — current {VERSION}',
   'update.get': 'Get it',
   'update.dismiss': 'Dismiss',
@@ -568,7 +568,7 @@ export function translate(lang: Lang, key: string): string {
 }
 
 export function detectLang(): Lang {
-  const stored = localStorage.getItem('termpilot-lang');
+  const stored = localStorage.getItem('patchbay-lang');
   if (stored === 'zh' || stored === 'en') return stored;
   return (navigator.language || '').toLowerCase().startsWith('zh')
     ? 'zh'

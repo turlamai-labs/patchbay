@@ -1,4 +1,4 @@
-// Bridge to the TermPilot Racket backend.
+// Bridge to the Patchbay Racket backend.
 //
 // Two transports behind one interface (same shape the family uses):
 //  - native: the page runs on the controlled glaze:// origin; calls ride

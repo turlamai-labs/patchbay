@@ -1,14 +1,14 @@
-# TermPilot
+# Patchbay
 
 **English** · [中文](README.zh-CN.md)
 
 A local-first terminal and embedded-device workbench for macOS, Windows and Linux.
 
-[![CI](https://github.com/turlamai/termpilot/actions/workflows/ci.yml/badge.svg)](https://github.com/turlamai/termpilot/actions/workflows/ci.yml) [![Release](https://img.shields.io/github/v/release/turlamai/termpilot)](https://github.com/turlamai/termpilot/releases) [![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue)](LICENSE)
+[![CI](https://github.com/turlamai-labs/patchbay/actions/workflows/ci.yml/badge.svg)](https://github.com/turlamai-labs/patchbay/actions/workflows/ci.yml) [![Release](https://img.shields.io/github/v/release/turlamai-labs/patchbay)](https://github.com/turlamai-labs/patchbay/releases) [![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue)](LICENSE)
 
-> 📖 **Product homepage**: [termpilot.jrtx.site](https://termpilot.jrtx.site)
+> 📖 **Product homepage**: [patchbay.jrtx.site](https://patchbay.jrtx.site)
 
-TermPilot combines seven connection kinds (SSH, Mosh, Telnet, raw TCP,
+Patchbay combines seven connection kinds (SSH, Mosh, Telnet, raw TCP,
 Serial, Local Shell and ADB) with host management, snippets, port
 forwarding, device file transfers and external debug-tool launch flows.
 SSH uses system OpenSSH, including agent authentication, ProxyJump and
@@ -19,7 +19,7 @@ using your own model API key and redaction.
 
 ## Start here
 
-TermPilot is a development preview. The Racket backend streams terminal
+Patchbay is a development preview. The Racket backend streams terminal
 sessions to an xterm.js frontend over GLZ1. The current product includes
 serial monitoring, device file transfers, external debugger launch,
 host/key/forwarding/snippet management, the optional AI panel and the
@@ -32,16 +32,16 @@ agent surface below. See Releases for the latest published version.
 ## Install
 
 Download from
-[GitHub Releases](https://github.com/turlamai/termpilot/releases/latest) —
+[Product page](https://patchbay.jrtx.site/) — installers are served through `dl.jrtx.site`, with [GitHub Releases](https://github.com/turlamai-labs/patchbay/releases/latest) as the fallback and the source of release notes —
 an installer and a portable archive per platform, built from source by
 GitHub CI:
 
 | Platform | Installer | Portable archive |
 |---|---|---|
-| macOS (Apple Silicon + Intel) | `termpilot-<version>-macos-<arch>.dmg` | `termpilot-<version>-macos-<arch>.zip` |
-| Windows 10/11 (x64) | `termpilot-<version>-windows-x64.msi` | `termpilot-<version>-windows-x64.zip` |
-| Linux x64 | `termpilot-<version>-linux-x64.deb` · `.rpm` · `.AppImage` · `.flatpak` | `termpilot-<version>-linux-x64.tar.gz` |
-| Linux arm64 | `termpilot-<version>-linux-arm64.deb` · `.rpm` · `.AppImage` · `.flatpak` | `termpilot-<version>-linux-arm64.tar.gz` |
+| macOS (Apple Silicon + Intel) | `patchbay-<version>-macos-<arch>.dmg` | `patchbay-<version>-macos-<arch>.zip` |
+| Windows 10/11 (x64) | `patchbay-<version>-windows-x64.msi` | `patchbay-<version>-windows-x64.zip` |
+| Linux x64 | `patchbay-<version>-linux-x64.deb` · `.rpm` · `.AppImage` · `.flatpak` | `patchbay-<version>-linux-x64.tar.gz` |
+| Linux arm64 | `patchbay-<version>-linux-arm64.deb` · `.rpm` · `.AppImage` · `.flatpak` | `patchbay-<version>-linux-arm64.tar.gz` |
 
 Every release publishes one verified `SHA256SUMS` covering all sixteen
 payloads; per-file `.sha256` sidecars remain CI artifacts instead of
@@ -67,7 +67,7 @@ exists, shows a banner that links to the release page. Nothing is
 downloaded or installed automatically — the behavior is unchanged
 from the 0.8.0 notify-and-open banner; what changed is the trust
 chain, from an unsigned convenience pointer to a signature the app
-can actually verify. (The unsigned manifest at termpilot.jrtx.site
+can actually verify. (The unsigned manifest at patchbay.jrtx.site
 stays up for 0.8.0-and-older clients only.)
 
 To build from source instead, see [Development](#development).
@@ -115,9 +115,16 @@ racket backend/cli.rkt run web-1 "systemctl is-active nginx"   # one-shot over s
 racket backend/cli.rkt logs                              # session-log files (opt-in logging)
 racket backend/cli.rkt evidence web-1-0000000001.log     # bounded tail + sha1 — the citable failure dump
 echo "<output>" | racket backend/cli.rkt summarize -     # handover digest (BYOK key required)
+racket backend/cli.rkt xmodem-send COM3 build/fw.bin       # XMODEM to a board bootloader (--baud N, --checksum)
 racket backend/mcp.rkt                                   # MCP: list_hosts, run_command, list_snippets,
-                                                 #      list_logs, failure_evidence, session_summary
+                                                 #      list_logs, failure_evidence, session_summary, xmodem_send
 ```
+
+Two more engine features are reachable through the app's local API
+(`api/trigger/*`, `api/share/*`) and not yet from the UI: **string
+triggers** (watch a session for a string, then send a command, play a
+sound or open a URL) and **sharing a session to a local TCP port** (a
+script or another agent reads the stream and types into the session).
 
 Evidence and summaries are the agent feedback loop: after a failed
 `run`, `evidence` yields a bounded, fingerprinted dump an agent can
@@ -129,7 +136,7 @@ from the on-disk session logs the app writes on opt-in.
 ```bash
 pnpm install
 pnpm build          # frontend → apps/desktop/dist
-raco glaze dev      # native window (or TERMPILOT_TRANSPORT=http)
+raco glaze dev      # native window (or PATCHBAY_TRANSPORT=http)
 raco test backend/  # unit + pty smoke tests
 raco glaze schema check
 ```
@@ -137,3 +144,11 @@ raco glaze schema check
 ## License
 
 [AGPL-3.0](LICENSE) — the source stays open and copyleft. Product development is focused on SSH reliability, credential custody, accessibility and verified platform packaging; no paid product gate is planned.
+
+### MCP
+
+Install the pinned transport before running `racket backend/mcp.rkt` from source. Send a complete initialize request and `notifications/initialized` before tool calls. Tool results now use the standard `result.content` shape.
+
+```sh
+raco pkg install --auto --no-docs --name mcp-stdio 'https://github.com/turlamai-labs/mcp-stdio.git#daa11419a56ca9f8a49c6b1673306c0fe9301fdd'
+```

@@ -57,6 +57,10 @@
 (define (lock! mgr) (semaphore-wait (manager-lock mgr)))
 (define (unlock! mgr) (semaphore-post (manager-lock mgr)))
 
+;; Observers of session output (string triggers install themselves here).
+;; Called with the session and the fresh bytes, outside the manager lock.
+(define output-hook (make-parameter void))
+
 ;; ---- ring & subscribers (all under mgr lock) -----------------------------
 
 (define (ring-append! s bs)
@@ -201,6 +205,8 @@
                  (write-bytes bs lf)
                  (flush-output lf)])))
           (unlock! mgr)
+          ;; String triggers and other observers run outside the lock.
+          ((output-hook) s bs)
           (loop)]))))
   (lock! mgr)
   (hash-set! (manager-sessions mgr) (session-id s) s)
@@ -315,6 +321,28 @@
      (values s replay)]
     [else (values #f #"")]))
 
+;; Add one more streaming consumer to a live session and hand back the
+;; scrollback replay for it. The caller owns the port. #f when the
+;; session is unknown or closed.
+(define (subscribe-port! mgr id port)
+  (define s (get-session mgr id))
+  (and s
+       (not (session-closed? s))
+       (let ([replay #f])
+         (lock! mgr)
+         (set-session-subscribers! s (set-add (session-subscribers s) port))
+         (set! replay (ring-bytes s))
+         (unlock! mgr)
+         replay)))
+
+;; Remove a consumer added by subscribe-port!; safe to call twice.
+(define (unsubscribe-port! mgr id port)
+  (define s (get-session mgr id))
+  (when s
+    (lock! mgr)
+    (drop-subscriber! s port)
+    (unlock! mgr)))
+
 (define (list-sessions mgr)
   (for/list ([s (in-hash-values (manager-sessions mgr))])
     (hasheq 'id (session-id s)
@@ -348,4 +376,7 @@
          resize-session!
          close-session!
          attach-session!
+         subscribe-port!
+         unsubscribe-port!
+         (rename-out [output-hook session-output-hook])
          list-sessions)

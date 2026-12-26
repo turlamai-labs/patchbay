@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { api, termThemes } from '@termpilot/core';
+import { api, termThemes } from '@patchbay/core';
 import { useApp } from '../state/store';
 import { confirmDialog } from '../state/feedback';
 
@@ -30,7 +30,7 @@ async function encryptJson(data: unknown, passphrase: string): Promise<string> {
   const b64 = (b: ArrayBuffer | Uint8Array) =>
     btoa(String.fromCharCode(...new Uint8Array(b)));
   return JSON.stringify({
-    format: 'termpilot-encrypted-v1',
+    format: 'patchbay-encrypted-v1',
     kdf: 'PBKDF2-SHA256-250000',
     salt: b64(salt),
     iv: b64(iv),
@@ -45,7 +45,7 @@ async function decryptJson(containerJson: string, passphrase: string): Promise<u
     iv: string;
     data: string;
   };
-  if (container.format !== 'termpilot-encrypted-v1') {
+  if (container.format !== 'patchbay-encrypted-v1') {
     return JSON.parse(containerJson);
   }
   const b64u = (s: string) =>
@@ -135,7 +135,7 @@ export default function SettingsView() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `termpilot-export-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `patchbay-export-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -146,7 +146,7 @@ export default function SettingsView() {
       const text = await file.text();
       const parsed = JSON.parse(text) as { format?: string };
       let data: unknown;
-      if (parsed.format === 'termpilot-encrypted-v1') {
+      if (parsed.format === 'patchbay-encrypted-v1') {
         if (!importPass) {
           setPendingFile(file);
           setDataMsg(t('settings.passphrase'));
@@ -414,7 +414,7 @@ export default function SettingsView() {
 
       <section>
         <h3>{t('settings.about')}</h3>
-        <p className="hint">TermPilot v{version} — AGPL-3.0 · termpilot.jrtx.site</p>
+        <p className="hint">Patchbay v{version} — AGPL-3.0 · patchbay.jrtx.site</p>
       </section>
     </div>
   );

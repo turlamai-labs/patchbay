@@ -1,4 +1,4 @@
-# TermPilot agent contract
+# Patchbay agent contract
 
 ## 家族设计（必读入口）
 
@@ -8,7 +8,7 @@
 
 ## Current owner decision — 2026-11-18 quality-first
 
-This product is in **non-commercial development**. The prior 2026-10/11 product pricing, trial, paid-feature, Free/Pro and family Permit/Commerce rollout decisions are canceled. Do not introduce checkout, subscriptions, activation, commercial entitlement, paid update windows or a paywall. Do not change source-license terms or release signing and identity verification. Prioritize product correctness, reliable native experience, recovery, bilingual README and truthful website claims. The [current family portfolio](https://github.com/turlamai/turlamai.github.io/blob/master/PORTFOLIO.md) governs every slice.
+This product is in **non-commercial development**. The prior 2026-10/11 product pricing, trial, paid-feature, Free/Pro and family Permit/Commerce rollout decisions are canceled. Do not introduce checkout, subscriptions, activation, commercial entitlement, paid update windows or a paywall. Do not change source-license terms or release signing and identity verification. Prioritize product correctness, reliable native experience, recovery, bilingual README and truthful website claims. The [current family portfolio](https://github.com/turlamai-labs/turlamai.github.io/blob/master/PORTFOLIO.md) governs every slice.
 
 
 Human-first. Agent-native. Local by design.
@@ -27,9 +27,9 @@ Run `raco glaze schema check --json` before merging an API change.
 
 Record the SHA of each document you worked against:
 
-- Product standard: https://github.com/turlamai/turlamai.github.io/blob/main/docs/PRODUCT-STANDARD.md — SHA:
-- Documentation languages: https://github.com/turlamai/turlamai.github.io/blob/main/docs/DOCUMENTATION-LANGUAGES.md — SHA:
-- Portfolio: https://github.com/turlamai/turlamai.github.io/blob/main/PORTFOLIO.md — SHA:
+- Product standard: https://github.com/turlamai-labs/turlamai.github.io/blob/main/docs/PRODUCT-STANDARD.md — SHA:
+- Documentation languages: https://github.com/turlamai-labs/turlamai.github.io/blob/main/docs/DOCUMENTATION-LANGUAGES.md — SHA:
+- Portfolio: https://github.com/turlamai-labs/turlamai.github.io/blob/main/PORTFOLIO.md — SHA:
 
 ## Ownership boundary
 
@@ -41,6 +41,13 @@ Record the SHA of each document you worked against:
   the Windows leg.
 - `backend/ssh.rkt` is the transport seam: session establishment lives
   here so the sidecar can be replaced by an in-process stack later.
+- `backend/triggers.rkt`, `backend/share.rkt`, `backend/xmodem*.rkt`
+  own the session extras (#37): string triggers hook the session
+  output (`session-output-hook`), the TCP bridge subscribes client
+  ports like the UI stream does, and XMODEM is a pure protocol module
+  with a serial wrapper shared by CLI, MCP and the route. The bridge
+  and trigger threads live under `session-custodian`, never the
+  request's.
 - `backend/ai/` owns BYOK settings, redaction and LLM calls. API keys
   are held by the backend (0600 settings file) and never enter the
   webview; the UI sees the `__SAVED__` sentinel.

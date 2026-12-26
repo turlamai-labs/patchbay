@@ -50,7 +50,7 @@ jobs:
       # head this slice was built against (v0.19.0 ⊇ 1fd99a53; the family
       # pin, same as hackdigest).
       - name: Install glaze
-        run: raco pkg install --auto --no-docs --skip-installed git+https://github.com/turlamai/glaze.git#e2731a3a1440c9cf705f2c0e77b945a3dec05e79
+        run: raco pkg install --auto --no-docs --skip-installed git+https://github.com/turlamai-labs/glaze.git#f23a4049621565b838e6183e83da9f7c526d1aba
 
       # the updater verifies manifests through the crypto package (libcrypto
       # FFI bundled with the Racket distribution)
@@ -60,7 +60,13 @@ jobs:
       # Pinned to the verified main head — switchboard has no tagged
       # releases yet; flip to its first tag when one exists.
       - name: Install switchboard
-        run: raco pkg install --auto --no-docs --skip-installed git+https://github.com/turlamai/switchboard.git#v0.1
+        run: raco pkg install --auto --no-docs --skip-installed git+https://github.com/turlamai-labs/switchboard.git#v0.1
+
+      - name: Install shared MCP transport
+        run: raco pkg install --auto --no-docs --name mcp-stdio 'https://github.com/turlamai-labs/mcp-stdio.git#daa11419a56ca9f8a49c6b1673306c0fe9301fdd'
+
+      - name: MCP protocol smoke (read-only, isolated data)
+        run: raco test backend/tests/mcp-transport-test.rkt
 
       - name: Diagnose script bridge (util-linux dialect)
         if: runner.os == 'Linux'
@@ -73,15 +79,18 @@ jobs:
       # closest thing to a wire without hardware); it self-skips on
       # Windows. updater-test degrades to skip notes where OpenSSL 3 is
       # absent (e.g. macOS LibreSSL).
-      - name: Backend tests (unit + updater + pty + serial smoke)
+      - name: Backend tests (unit + updater + pty + serial + trigger/share/xmodem)
         run: |
           set -o pipefail
           racket backend/tests/unit-test.rkt
           racket backend/tests/updater-test.rkt
           racket backend/tests/pty-smoke.rkt
           racket backend/tests/serial-smoke.rkt
+          racket backend/tests/triggers-test.rkt
+          racket backend/tests/share-test.rkt
+          racket backend/tests/xmodem-test.rkt
         env:
-          TERMPILOT_DATA_DIR: /tmp/termpilot-test-data
+          PATCHBAY_DATA_DIR: /tmp/patchbay-test-data
 
       - name: Application schema compatibility
         run: raco glaze schema check --json
@@ -99,7 +108,7 @@ jobs:
           distribution: full
 
       - name: Install glaze
-        run: raco pkg install --auto --no-docs --skip-installed git+https://github.com/turlamai/glaze.git#e2731a3a1440c9cf705f2c0e77b945a3dec05e79
+        run: raco pkg install --auto --no-docs --skip-installed git+https://github.com/turlamai-labs/glaze.git#f23a4049621565b838e6183e83da9f7c526d1aba
 
       # backend/main.rkt pulls in updater.rkt → crypto (libcrypto FFI)
       - name: Install crypto
@@ -108,7 +117,13 @@ jobs:
       # Pinned to the verified main head — switchboard has no tagged
       # releases yet; flip to its first tag when one exists.
       - name: Install switchboard
-        run: raco pkg install --auto --no-docs --skip-installed git+https://github.com/turlamai/switchboard.git#v0.1
+        run: raco pkg install --auto --no-docs --skip-installed git+https://github.com/turlamai-labs/switchboard.git#v0.1
+
+      - name: Install shared MCP transport
+        run: raco pkg install --auto --no-docs --name mcp-stdio 'https://github.com/turlamai-labs/mcp-stdio.git#daa11419a56ca9f8a49c6b1673306c0fe9301fdd'
+
+      - name: MCP protocol smoke (read-only, isolated data)
+        run: raco test backend/tests/mcp-transport-test.rkt
 
       - name: Compile backend (including ConPTY + Windows smoke path)
         run: raco make backend/main.rkt backend/tests/windows-smoke.rkt
@@ -141,7 +156,7 @@ jobs:
           distribution: full
 
       - name: Install glaze
-        run: raco pkg install --auto --no-docs --skip-installed git+https://github.com/turlamai/glaze.git#e2731a3a1440c9cf705f2c0e77b945a3dec05e79
+        run: raco pkg install --auto --no-docs --skip-installed git+https://github.com/turlamai-labs/glaze.git#f23a4049621565b838e6183e83da9f7c526d1aba
 
       # the packaged app pulls in updater.rkt → crypto (libcrypto FFI)
       - name: Install crypto
@@ -150,26 +165,26 @@ jobs:
       # Pinned to the verified main head — switchboard has no tagged
       # releases yet; flip to its first tag when one exists.
       - name: Install switchboard
-        run: raco pkg install --auto --no-docs --skip-installed git+https://github.com/turlamai/switchboard.git#v0.1
+        run: raco pkg install --auto --no-docs --skip-installed git+https://github.com/turlamai-labs/switchboard.git#v0.1
 
       - name: Package (Linux)
         run: |
           VERSION="$(node -p "require('./package.json').version")"
           raco glaze build \
             --entry backend/main.rkt \
-            --name TermPilot \
+            --name Patchbay \
             --version "$VERSION" \
             --out dist
         env:
-          TERMPILOT_SELFTEST: "0"
+          PATCHBAY_SELFTEST: "0"
 
       - name: HTTP adapter smoke (packaged binary serves API and frontend)
         run: |
           set -euo pipefail
           export WEBKIT_DISABLE_DMABUF_RENDERER=1
           data_dir="$(mktemp -d)"
-          export TERMPILOT_TRANSPORT=http TERMPILOT_DATA_DIR="$data_dir" GLAZE_API_TOKEN=smoke-token
-          BIN="$(find dist -type f \( -name 'TermPilot' -o -name 'TermPilot.*' \) ! -name '*.sha256' ! -name '*.AppImage' ! -name '*.deb' ! -name '*.rpm' | head -1)"
+          export PATCHBAY_TRANSPORT=http PATCHBAY_DATA_DIR="$data_dir" GLAZE_API_TOKEN=smoke-token
+          BIN="$(find dist -type f \( -name 'Patchbay' -o -name 'Patchbay.*' \) ! -name '*.sha256' ! -name '*.AppImage' ! -name '*.deb' ! -name '*.rpm' | head -1)"
           test -n "$BIN" || { echo "::error::packaged binary not found"; ls -R dist | head -40; exit 1; }
           chmod +x "$BIN"
           cd "$(dirname "$BIN")"

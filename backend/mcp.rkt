@@ -1,6 +1,6 @@
 #lang racket/base
 
-;; TermPilot MCP server (stdio, zero dependencies): a coding agent's
+;; Patchbay MCP server (stdio, shared transport): a coding agent's
 ;; terminal-access surface over the same store the app and CLI use.
 ;; Tools:
 ;;   list_hosts       -> host labels + addresses
@@ -11,10 +11,15 @@
 ;;   session_summary  -> handover digest of terminal output through
 ;;                       the governed AI path (redacted; errors
 ;;                       honestly when no API key is configured)
+;;   xmodem_send      -> XMODEM file transfer to a board bootloader over
+;;                       a serial device (opens the device for the
+;;                       transfer only; reports mode/blocks/bytes or a
+;;                       reason code)
 ;; Protocol: newline-delimited JSON-RPC 2.0 (MCP stdio transport);
-;; initialize / tools/list / tools/call handled, notifications dropped.
+;; lifecycle and JSON-RPC framing handled by mcp-stdio.
 
-(require json
+(require (prefix-in mcp: mcp-stdio)
+         json
          racket/format
          racket/match
          racket/port
@@ -24,12 +29,13 @@
          "session.rkt"
          "ai/ai.rkt"
          "evidence.rkt"
-         "runproc.rkt")
+         "runproc.rkt"
+         "xmodem.rkt"
+         "xmodem-serial.rkt")
 
-(define protocol-version "2024-11-05")
 
 (define server-info
-  (hasheq 'name "termpilot" 'version "0.3.0"))
+  (hasheq 'name "patchbay" 'version "0.3.0"))
 
 (define (tool-list)
   (list
@@ -73,7 +79,22 @@
                    'properties
                    (hasheq 'text (hasheq 'type "string"
                                          'description "the terminal output excerpt"))
-                   'required '("text")))))
+                   'required '("text")))
+   (hasheq 'name "xmodem_send"
+           'description
+           "Send a file with XMODEM to a board bootloader over a serial device (the device is opened for the transfer only; it must not be open in a live Patchbay session). CRC by default; set crc=false for an old checksum-only receiver. Reports mode, blocks and bytes, or a reason: receiver-silent, receiver-cancelled, too-many-retries."
+           'inputSchema
+           (hasheq 'type "object"
+                   'properties
+                   (hasheq 'device (hasheq 'type "string"
+                                           'description "serial device path, e.g. COM3 or /dev/ttyUSB0")
+                           'file (hasheq 'type "string"
+                                         'description "absolute path of the file to send")
+                           'baud (hasheq 'type "integer"
+                                         'description "line rate (default 115200)")
+                           'crc (hasheq 'type "boolean"
+                                        'description "CRC mode (default true)"))
+                   'required '("device" "file")))))
 
 (define (text-result text)
   (hasheq 'content (list (hasheq 'type "text" 'text text))))
@@ -135,6 +156,25 @@
                   timeout out err)
           (format "exit: ~a\nstdout:\n~a\nstderr:\n~a"
                   code out err)))]
+    [("xmodem_send")
+     (define device (hash-ref params 'device ""))
+     (define file (hash-ref params 'file ""))
+     (define baud (hash-ref params 'baud 115200))
+     (unless (and (exact-integer? baud) (>= baud 50) (<= baud 4000000))
+       (error 'xmodem_send "baud must be an integer, 50..4000000"))
+     (define r
+       (with-handlers ([exn:fail:xmodem?
+                        (lambda (e)
+                          (hasheq 'error (exn-message e)
+                                  'reason (symbol->string (exn:fail:xmodem-code e))))])
+         (xmodem-send-file! #:device device #:path file #:baud baud
+                            #:crc? (hash-ref params 'crc #t))))
+     (text-result
+      (if (hash-ref r 'error #f)
+          (format "failed: ~a (reason: ~a)" (hash-ref r 'error) (hash-ref r 'reason))
+          (format "sent ~a bytes in ~a blocks (~a) to ~a"
+                  (hash-ref r 'bytes) (hash-ref r 'blocks)
+                  (hash-ref r 'mode) device)))]
     [("list_logs")
      (define logs (list-log-files))
      (text-result
@@ -162,47 +202,17 @@
      (text-result (hash-ref r 'text))]
     [else (error 'tools/call "unknown tool ~a" name)]))
 
-(define (reply id result)
-  (write-json (hasheq 'jsonrpc "2.0" 'id id 'result result))
-  (newline))
-
-(define (reply-error id code message)
-  (write-json (hasheq 'jsonrpc "2.0" 'id id
-                      'error (hasheq 'code code 'message message)))
-  (newline))
+(define (serve)
+  (mcp:serve #:name (hash-ref server-info 'name)
+             #:version (hash-ref server-info 'version)
+             #:tools
+             (for/list ([definition (in-list (tool-list))])
+               (define name (hash-ref definition 'name))
+               (mcp:tool name
+                         (hash-ref definition 'description)
+                         (hash-ref definition 'inputSchema)
+                         (lambda (args) (handle-call name args))))))
 
 (module+ main
   (void (store-init!))
-  (let loop ()
-    (define line (read-line))
-    (unless (eof-object? line)
-      (define msg
-        (with-handlers ([exn:fail? (lambda (_) #f)])
-          (string->jsexpr line)))
-      (when msg
-        (define method (hash-ref msg 'method #f))
-        (define id (hash-ref msg 'id #f))
-        (match method
-          ["initialize"
-           (reply id
-                  (hasheq 'protocolVersion protocol-version
-                          'capabilities (hasheq 'tools (hasheq))
-                          'serverInfo server-info))]
-          ["notifications/initialized" (void)]
-          ["tools/list"
-           (reply id (hasheq 'tools (tool-list)))]
-          ["tools/call"
-           (define params (hash-ref msg 'params (hasheq)))
-           (define name (hash-ref params 'name))
-           (with-handlers
-             ([exn:fail?
-               (lambda (e)
-                 (when id
-                   (reply-error id -32000 (exn-message e))))])
-             (define result
-               (handle-call name (hash-ref params 'arguments (hasheq))))
-             (when id
-               (reply id (hasheq 'tools result))))]
-          ["ping" (reply id (hasheq))]
-          [_ (void)]))
-      (loop))))
+  (serve))

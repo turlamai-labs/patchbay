@@ -1,9 +1,9 @@
 [Desktop Entry]
 Type=Application
-Name=TermPilot
+Name=Patchbay
 Comment=AI-native SSH client for macOS, Windows and Linux
-Exec=TermPilot
-Icon=site.jrtx.termpilot
+Exec=Patchbay
+Icon=site.jrtx.patchbay
 Terminal=false
 Categories=Network;Utility;Development;
-StartupWMClass=TermPilot
+StartupWMClass=Patchbay

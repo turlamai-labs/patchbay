@@ -7,7 +7,7 @@
 // retry can re-stage them; nothing is faked to look like progress.
 
 import { useEffect, useRef, useState } from 'react';
-import { api, type TransferJob, type HostProfile } from '@termpilot/core';
+import { api, type TransferJob, type HostProfile } from '@patchbay/core';
 import { useApp } from '../state/store';
 import { toast } from '../state/feedback';
 import SftpBrowser from './SftpBrowser';

@@ -93,6 +93,34 @@
     },
     {
       "method": "POST",
+      "path": "/api/trigger/add"
+    },
+    {
+      "method": "POST",
+      "path": "/api/trigger/list"
+    },
+    {
+      "method": "POST",
+      "path": "/api/trigger/remove"
+    },
+    {
+      "method": "POST",
+      "path": "/api/transfer/xmodem"
+    },
+    {
+      "method": "POST",
+      "path": "/api/share/start"
+    },
+    {
+      "method": "POST",
+      "path": "/api/share/list"
+    },
+    {
+      "method": "POST",
+      "path": "/api/share/stop"
+    },
+    {
+      "method": "POST",
       "path": "/api/tools/preview"
     },
     {
@@ -745,6 +773,33 @@
       },
       {
         "errors": [],
+        "name": "shareList",
+        "parameters": [],
+        "result": {
+          "kind": "scalar",
+          "name": "Value"
+        }
+      },
+      {
+        "errors": [],
+        "name": "shareStart",
+        "parameters": [],
+        "result": {
+          "kind": "scalar",
+          "name": "Value"
+        }
+      },
+      {
+        "errors": [],
+        "name": "shareStop",
+        "parameters": [],
+        "result": {
+          "kind": "scalar",
+          "name": "Value"
+        }
+      },
+      {
+        "errors": [],
         "name": "snippetsCreate",
         "parameters": [],
         "result": {
@@ -969,6 +1024,42 @@
       {
         "errors": [],
         "name": "transferStatus",
+        "parameters": [],
+        "result": {
+          "kind": "scalar",
+          "name": "Value"
+        }
+      },
+      {
+        "errors": [],
+        "name": "transferXmodem",
+        "parameters": [],
+        "result": {
+          "kind": "scalar",
+          "name": "Value"
+        }
+      },
+      {
+        "errors": [],
+        "name": "triggerAdd",
+        "parameters": [],
+        "result": {
+          "kind": "scalar",
+          "name": "Value"
+        }
+      },
+      {
+        "errors": [],
+        "name": "triggerList",
+        "parameters": [],
+        "result": {
+          "kind": "scalar",
+          "name": "Value"
+        }
+      },
+      {
+        "errors": [],
+        "name": "triggerRemove",
         "parameters": [],
         "result": {
           "kind": "scalar",

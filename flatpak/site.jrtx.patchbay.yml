@@ -7,9 +7,9 @@
 # run per-commit in flatpak-smoke.yml against the latest release):
 #
 #   sed -e "s/__VERSION__/.../" -e "s/__ARCH__/.../" -e "s/__SHA256__/.../" \
-#     flatpak/site.jrtx.termpilot.yml > site.jrtx.termpilot.gen.yml
-#   flatpak-builder --user --force-clean --repo=repo build-dir site.jrtx.termpilot.gen.yml
-#   flatpak build-bundle repo termpilot-<v>-linux-<arch>.flatpak site.jrtx.termpilot
+#     flatpak/site.jrtx.patchbay.yml > site.jrtx.patchbay.gen.yml
+#   flatpak-builder --user --force-clean --repo=repo build-dir site.jrtx.patchbay.gen.yml
+#   flatpak build-bundle repo patchbay-<v>-linux-<arch>.flatpak site.jrtx.patchbay
 #
 # The payload is self-contained (embedded Racket CS runtime under lib/plt,
 # the built frontend under public/). Dependency closure vs the GNOME
@@ -24,11 +24,11 @@
 # part of the GNOME runtime since 48 (gnome-build-meta#1134). The app's
 # own outbound traffic (SSH/SFTP via the OpenSSH sidecar, LLM endpoints,
 # the update check) needs the network permission below.
-app-id: site.jrtx.termpilot
+app-id: site.jrtx.patchbay
 runtime: org.gnome.Platform
 runtime-version: '50'
 sdk: org.gnome.Sdk
-command: TermPilot
+command: Patchbay
 # The release contract bundles from branch `stable` (build-bundle arg);
 # builder otherwise commits to master.
 branch: stable
@@ -44,10 +44,10 @@ finish-args:
   # endpoints and the update check leave the sandbox too.
   - --share=network
 modules:
-  - name: termpilot
+  - name: patchbay
     buildsystem: simple
     build-options:
-      # The payload's launchers (bin/TermPilot) carry the whole program in a
+      # The payload's launchers (bin/Patchbay) carry the whole program in a
       # non-alloc ELF section (.rackprog; racketcs-9.3 embeds its boot the
       # same way). flatpak-builder's debuginfo extraction (on by default)
       # strips those files, which drops non-alloc sections: the launcher
@@ -64,17 +64,17 @@ modules:
         # entry (observed in the first smoke run — bin/lib vanished).
         # Keep the layout exactly as packaged.
         strip-components: 0
-        path: termpilot-__VERSION__-linux-__ARCH__.tar.gz
+        path: patchbay-__VERSION__-linux-__ARCH__.tar.gz
         sha256: __SHA256__
       - type: file
         path: assets/icon-512.png
       - type: file
-        path: flatpak/site.jrtx.termpilot.desktop
+        path: flatpak/site.jrtx.patchbay.desktop
     build-commands:
       # flatpak-builder strips the archive's leading directory: the payload
       # (bin/, lib/) lands flat in the build dir.
-      - mkdir -p /app/termpilot
-      - cp -a bin lib /app/termpilot/
+      - mkdir -p /app/patchbay
+      - cp -a bin lib /app/patchbay/
       # The bundle's `command` resolves on the sandbox PATH (/app/bin); the
       # payload lives outside it. A wrapper execs the real binary, so
       # /proc/self/exe still resolves to it (runtime layout discovery
@@ -86,14 +86,14 @@ modules:
       # flatpak's per-app writable dir (~/.var/app/<app-id>/config).
       - mkdir -p /app/bin
       - |
-        cat > /app/bin/TermPilot <<'EOF'
+        cat > /app/bin/Patchbay <<'EOF'
         #!/bin/sh
-        : "${TERMPILOT_DATA_DIR:=${XDG_CONFIG_HOME:-$HOME/.config}/termpilot}"
-        export TERMPILOT_DATA_DIR
-        exec /app/termpilot/bin/TermPilot
+        : "${PATCHBAY_DATA_DIR:=${XDG_CONFIG_HOME:-$HOME/.config}/patchbay}"
+        export PATCHBAY_DATA_DIR
+        exec /app/patchbay/bin/Patchbay
         EOF
-        chmod +x /app/bin/TermPilot
+        chmod +x /app/bin/Patchbay
       - install -Dm644 icon-512.png
-                    /app/share/icons/hicolor/512x512/apps/site.jrtx.termpilot.png
-      - install -Dm644 site.jrtx.termpilot.desktop
-                    /app/share/applications/site.jrtx.termpilot.desktop
+                    /app/share/icons/hicolor/512x512/apps/site.jrtx.patchbay.png
+      - install -Dm644 site.jrtx.patchbay.desktop
+                    /app/share/applications/site.jrtx.patchbay.desktop

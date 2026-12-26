@@ -10,7 +10,7 @@ importers:
 
   apps/desktop:
     dependencies:
-      '@termpilot/core':
+      '@patchbay/core':
         specifier: workspace:*
         version: link:../../packages/core
       '@xterm/addon-fit':

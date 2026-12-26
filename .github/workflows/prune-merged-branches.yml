@@ -1,4 +1,4 @@
-# Branch hygiene for TermPilot only. Uses GitHub's per-repository token;
+# Branch hygiene for Patchbay only. Uses GitHub's per-repository token;
 # cannot delete branches in a different repository. Deliberately conservative.
 name: Prune safely merged topic branches
 

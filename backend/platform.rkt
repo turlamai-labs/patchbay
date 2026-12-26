@@ -1,10 +1,10 @@
 #lang racket/base
 
 ;; Data directory resolution, following the family layout:
-;;   macOS    ~/Library/Application Support/termpilot
-;;   Windows  %APPDATA%/termpilot
-;;   Linux    ~/.config/termpilot
-;; TERMPILOT_DATA_DIR overrides everything (tests and CI sandboxes).
+;;   macOS    ~/Library/Application Support/patchbay
+;;   Windows  %APPDATA%/patchbay
+;;   Linux    ~/.config/patchbay
+;; PATCHBAY_DATA_DIR overrides everything (tests and CI sandboxes).
 
 (require racket/file
          racket/path
@@ -24,12 +24,12 @@
      (find-system-path 'config-dir)]))
 
 (define (env-override)
-  (define env (getenv "TERMPILOT_DATA_DIR"))
+  (define env (getenv "PATCHBAY_DATA_DIR"))
   (and env (not (string=? env "")) (simple-form-path env)))
 
 (define (app-data-dir)
   (or (env-override)
-      (build-path (base-dir) "termpilot")))
+      (build-path (base-dir) "patchbay")))
 
 (define (ensure-app-data-dir!)
   (define dir (app-data-dir))

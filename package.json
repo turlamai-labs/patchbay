@@ -1,11 +1,11 @@
 {
-  "name": "termpilot",
+  "name": "patchbay",
   "private": true,
   "version": "0.9.0",
   "packageManager": "pnpm@11.3.0",
   "scripts": {
-    "dev": "pnpm --filter @termpilot/desktop dev",
-    "build": "pnpm --filter @termpilot/desktop build",
-    "check": "pnpm --filter @termpilot/desktop check"
+    "dev": "pnpm --filter @patchbay/desktop dev",
+    "build": "pnpm --filter @patchbay/desktop build",
+    "check": "pnpm --filter @patchbay/desktop check"
   }
 }

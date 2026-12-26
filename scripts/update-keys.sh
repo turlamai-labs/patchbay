@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Generate the Ed25519 keypair that signs TermPilot update manifests
+# Generate the Ed25519 keypair that signs Patchbay update manifests
 # (family pattern: hackdigest/scripts/update-keys.sh — taskly, syncpilot).
 #
 #   scripts/update-keys.sh [private-key-path]
 #
-# Default private key location: ~/.termpilot/update-signing-key.pem —
+# Default private key location: ~/.patchbay/update-signing-key.pem —
 # OUTSIDE the repository. The public key is printed as base64
 # (SubjectPublicKeyInfo DER) for embedding in backend/updater.rkt.
 #
@@ -12,7 +12,7 @@
 # UPDATE_ED25519_PRIVATE_KEY so release.yml can sign the update manifest.
 set -euo pipefail
 
-KEY_PATH="${1:-$HOME/.termpilot/update-signing-key.pem}"
+KEY_PATH="${1:-$HOME/.patchbay/update-signing-key.pem}"
 
 # Ed25519 needs OpenSSL 3+ (macOS ships LibreSSL, which cannot do it).
 OPENSSL_BIN="${OPENSSL_BIN:-}"

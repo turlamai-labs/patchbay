@@ -1,6 +1,6 @@
 # Third-party notices
 
-TermPilot builds on the components below. Each entry names where the
+Patchbay builds on the components below. Each entry names where the
 component enters the shipped artifacts and the license it is
 distributed under; consult the upstream license files for full terms.
 The Glaze toolchain and Switchboard are first-party TurLamAI projects
@@ -38,7 +38,7 @@ runtime) library on Linux.
 
 SSH sessions, tunnels, port forwarding, SFTP and key generation
 execute the system OpenSSH binaries (`ssh`, `sftp`, `ssh-keygen`)
-that the user's OS ships — TermPilot bundles no SSH implementation.
+that the user's OS ships — Patchbay bundles no SSH implementation.
 OpenSSH is licensed under the BSD 2-Clause license (with ISC and BSD
 components per its `LICENCE` file).
 
