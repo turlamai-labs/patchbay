@@ -22,7 +22,7 @@ Patchbay 处于早期开发阶段（v0.8.0 开发预览）。架构已经验证�
 
 ## 安装
 
-从 [GitHub Releases](https://github.com/turlamai-labs/patchbay/releases/latest) 下载——每个平台一个安装器加一个便携包，全部由 GitHub CI 从源码构建：
+从[产品页](https://patchbay.jrtx.site/)下载——安装包经 `dl.jrtx.site` 中转，无法访问时回退到 [GitHub Releases](https://github.com/turlamai-labs/patchbay/releases/latest)，发布说明也在那里；每个平台一个安装器加一个便携包，全部由 GitHub CI 从源码构建：
 
 | 平台 | 安装器 | 便携包 |
 |---|---|---|
