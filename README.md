@@ -32,7 +32,7 @@ agent surface below. See Releases for the latest published version.
 ## Install
 
 Download from
-[GitHub Releases](https://github.com/turlamai-labs/patchbay/releases/latest) —
+[Product page](https://patchbay.jrtx.site/) — installers are served through `dl.jrtx.site`, with [GitHub Releases](https://github.com/turlamai-labs/patchbay/releases/latest) as the fallback and the source of release notes —
 an installer and a portable archive per platform, built from source by
 GitHub CI:
 
