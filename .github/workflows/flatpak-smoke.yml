@@ -34,20 +34,22 @@ jobs:
           # validates the pipeline, not a specific version.
           VERSION="$(gh release list -R turlamai-labs/patchbay --limit 5 --json tagName,isDraft --jq '.[] | select(.isDraft|not) | .tagName' | head -1 | sed 's/^v//')"
           echo "Smoke payload version: ${VERSION}"
+          # Releases published before the rename still carry the retired asset prefix.
           gh release download "v${VERSION}" -R turlamai-labs/patchbay \
-            -p "patchbay-${VERSION}-linux-x64.tar.gz" -D . --clobber
+            -p "*-${VERSION}-linux-x64.tar.gz" -D . --clobber
         env:
           GH_TOKEN: ${{ github.token }}
       - name: Build the bundle (same steps as the release leg)
         run: |
           set -euo pipefail
-          VERSION="$(ls patchbay-*-linux-x64.tar.gz | head -1 | sed -E 's/patchbay-([^-]+)-linux-.*/\1/')"
+          PAYLOAD="$(ls *-linux-x64.tar.gz | head -1)"
+          VERSION="$(echo "${PAYLOAD}" | sed -E 's/.*-([0-9][^-]*)-linux-.*/\1/')"
           FPARCH=x86_64
           flatpak --user remote-add --if-not-exists flathub \
             https://flathub.org/repo/flathub.flatpakrepo
           flatpak --user install -y --noninteractive flathub \
             "org.gnome.Platform/${FPARCH}/50" "org.gnome.Sdk/${FPARCH}/50"
-          SHA="$(sha256sum "patchbay-${VERSION}-linux-x64.tar.gz" | cut -d' ' -f1)"
+          SHA="$(sha256sum "${PAYLOAD}" | cut -d' ' -f1)"
           sed -e "s/__VERSION__/${VERSION}/" -e "s/__ARCH__/x64/" \
               -e "s/__SHA256__/${SHA}/" \
               flatpak/site.jrtx.patchbay.yml > site.jrtx.patchbay.gen.yml
