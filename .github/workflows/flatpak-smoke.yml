@@ -33,17 +33,20 @@ jobs:
           # The newest non-draft release's payload; the smoke test
           # validates the pipeline, not a specific version.
           VERSION="$(gh release list -R turlamai-labs/patchbay --limit 5 --json tagName,isDraft --jq '.[] | select(.isDraft|not) | .tagName' | head -1 | sed 's/^v//')"
-          echo "Smoke payload version: ${VERSION}"
-          # Releases published before the rename still carry the retired asset prefix.
           gh release download "v${VERSION}" -R turlamai-labs/patchbay \
             -p "*-${VERSION}-linux-x64.tar.gz" -D . --clobber
+          # Releases published before the rename still carry the retired asset
+          # prefix; the bundle recipe expects the canonical payload name.
+          PAYLOAD="$(ls *-${VERSION}-linux-x64.tar.gz | head -1)"
+          mv "${PAYLOAD}" "patchbay-${VERSION}-linux-x64.tar.gz"
+          echo "Smoke payload version: ${VERSION} (from ${PAYLOAD})"
         env:
           GH_TOKEN: ${{ github.token }}
       - name: Build the bundle (same steps as the release leg)
         run: |
           set -euo pipefail
-          PAYLOAD="$(ls *-linux-x64.tar.gz | head -1)"
-          VERSION="$(echo "${PAYLOAD}" | sed -E 's/.*-([0-9][^-]*)-linux-.*/\1/')"
+          VERSION="$(ls patchbay-*-linux-x64.tar.gz | head -1 | sed -E "s/patchbay-([^-]+)-linux-.*/\1/")"
+          PAYLOAD="patchbay-${VERSION}-linux-x64.tar.gz"
           FPARCH=x86_64
           flatpak --user remote-add --if-not-exists flathub \
             https://flathub.org/repo/flathub.flatpakrepo
