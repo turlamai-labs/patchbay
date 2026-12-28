@@ -67,7 +67,8 @@ jobs:
           tar -tzf "$PAYLOAD" > payload-files.txt
           grep -Fx -e "bin/$SMOKE_BINARY" -e "./bin/$SMOKE_BINARY" payload-files.txt
           if [ "$SMOKE_BINARY" = TermPilot ]; then
-            sed -i 's|exec /app/patchbay/bin/Patchbay|exec /app/patchbay/bin/TermPilot|' site.jrtx.patchbay.gen.yml
+            sed -i -e 's|exec /app/patchbay/bin/Patchbay|exec /app/patchbay/bin/TermPilot|' -e 's/PATCHBAY_DATA_DIR/TERMPILOT_DATA_DIR/g' site.jrtx.patchbay.gen.yml
+            grep -F 'export TERMPILOT_DATA_DIR' site.jrtx.patchbay.gen.yml
           fi
           # --disable-rofiles-fuse: runners have no /dev/fuse.
           flatpak-builder --user --force-clean --disable-rofiles-fuse \
