@@ -50,9 +50,13 @@
        ;; One altered payload byte breaks the signature.
        (define wrapper (call-with-input-bytes good read-json))
        (define payload (hash-ref wrapper 'payload))
+       ;; The altered payload must still be valid JSON so the failure is the
+       ;; signature check, not the parser.
        (define tampered-payload
-         (string-append (if (string=? (substring payload 0 1) "A") "B" "A")
-                        (substring payload 1)))
+         (bytes->string/utf-8
+          (base64-encode
+           (regexp-replace #rx#"9[.]9[.]9" (base64-decode (string->bytes/utf-8 payload)) #"9.9.8")
+           #"")))
        (define tampered
          (string->bytes/utf-8
           (jsexpr->string (hash-set wrapper 'payload tampered-payload))))
