@@ -101,6 +101,10 @@ jobs:
       - name: Application schema compatibility
         run: raco glaze schema check --json
 
+      - name: Release version alignment
+        run: raco glaze check-release-version --carrier VERSION
+      - name: Updater trust-root test
+        run: raco test tests/update-test.rkt
   windows-compile:
     # The ConPTY backend only compiles everywhere; runtime validation
     # belongs to the Windows leg. Catch compile breaks early here.
